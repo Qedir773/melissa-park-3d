@@ -57,4 +57,5 @@ if 's' in PT3:   # yol nişanları atlası 4x2 (512 px xana -> 256)
     import math
     for i,f in enumerate((ped,spd('20'),park,stop,noent,bump,bikes,back)): cell(i,f)
     at.save(T+'signs.webp',quality=90,method=6); M['signs']={'color':[1,1,1],'map':'signs','rough':.45,'size':1.,'cut':1}; M['zinc']={'color':[.47,.48,.49],'rough':.42,'metal':.55,'size':1.}; M['bin_g']={'color':[.028,.15,.062],'rough':.5,'size':1.}; M['bin_b']={'color':[.02,.085,.27],'rough':.5,'size':1.}; M['bin_y']={'color':[.62,.40,.03],'rough':.5,'size':1.}; M['rubber_k']={'color':[.022,.022,.023],'rough':.85,'size':1.}; M['rubber_y']={'color':[.60,.36,.02],'rough':.8,'size':1.}; M['drain']={'color':[.075,.073,.072],'rough':.6,'metal':.5,'size':1.}
+[v.update(ns=.5) for v in M.values() if v.get('n')=='stucco'] # suvaq qabarıqlığı yaxından şişirdilmiş görünməsin
 json.dump(M,open(MJ,'w'),separators=(',',':')); print('hazir',PT3)

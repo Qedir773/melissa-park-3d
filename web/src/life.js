@@ -91,7 +91,7 @@ function carsStep(dt,P,walk){ if(!TM) return; const cp=camera.position, night=U.
   for(const c of LF.cars){ if(c.i>=Math.ceil(LF.cars.length*act)&&c.d>90) { c.off=true } else if(c.off&&c.i<Math.ceil(LF.cars.length*act)) c.off=false;
     RT.at(c.s,o1); RT.at(c.s+c.dir*5,o2); const curve=Math.abs(wrap(o2.a-o1.a)); let v=cl(8.6-curve*7,2.6,8.6); if(o1.x<-20) v*=1.35; let stop=1e9;
     // öndəki maşın
-    for(const q of LF.cars) if(q!==c&&!q.off&&q.dir===c.dir&&q.tu===0){ const g=(q.s-c.s)*c.dir; if(g>0&&g<26) stop=Math.min(stop,g-7.2) }
+    for(const q of LF.cars) if(q!==c&&!q.off&&q.dir===c.dir){ const g=(q.s-c.s)*c.dir; if(g>0&&g<26) stop=Math.min(stop,g-7.2) }
     if(o1.y>26&&o1.y<30.6&&o1.x>-9&&o1.x<92) CX.forEach((z,i)=>{ if(!cr[i]) return; const g=(z[0]-o1.x)*c.dir-z[1]/2-3.4; if(g>-1.2&&g<18) stop=Math.min(stop,Math.max(0,g)) });
     if(walk&&P.space==='out'){ const co=Math.cos(c.a),si=Math.sin(c.a),dx=P.X-c.X,dy=P.Y-c.Y,f=dx*co+dy*si,l=Math.abs(-dx*si+dy*co); if(f>0&&f<16&&l<1.5) stop=Math.min(stop,f-3.6) }
     const end=c.dir>0?RT.len-c.s:c.s; stop=Math.min(stop,end-.5); v=Math.min(v,Math.sqrt(Math.max(0,2*2.6*Math.max(0,stop-.2)))); const ac=cl(v-c.v,-4.5*dt,1.7*dt); c.br=ac<-.6*dt||c.v<.2?Math.min(1,c.br+dt*6):Math.max(0,c.br-dt*4); c.v=Math.max(0,c.v+ac);
