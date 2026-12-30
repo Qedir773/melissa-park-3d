@@ -261,7 +261,8 @@ def SITE():
     # qazon maskası (brauzerdəki 3D ot üçün): 1 piksel = 0.125 m
     from PIL import Image as IM_,ImageDraw as ID_
     b=R.bounds; k_=8; im=IM_.new('L',(int((b[2]-b[0])*k_)+1,int((b[3]-b[1])*k_)+1)); d_=ID_.Draw(im)
-    for q in polys(lawn.buffer(-.10)-unary_union(MU)):
+    DK=unary_union([Polygon([tuple(LW(x+a,y+b))[:2] for a,b in((-2.12,-2.12),(2.12,-2.12),(2.12,2.12),(-2.12,2.12))]) for x,y in((56,-24.5),(33.6,-7.2))])   # altan döşəmələri: ot çıxmasın
+    for q in polys(lawn.buffer(-.10)-unary_union(MU)-DK):
         d_.polygon([((x-b[0])*k_,(b[3]-y)*k_) for x,y in q.exterior.coords],fill=255); [d_.polygon([((x-b[0])*k_,(b[3]-y)*k_) for x,y in r_.coords],fill=0) for r_ in q.interiors]
     im.save(ROOT+'/web/public/tex/lawn_mask.png',optimize=True)
     for x,y,kd,s,r in T:
