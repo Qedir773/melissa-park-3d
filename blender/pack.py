@@ -80,9 +80,12 @@ def dead(d,e,H,steel=-1):
             qa=np.concatenate([l[3] for l in L_])
             for s,ce,c,_ in L_: out.append((int(np.floor(y[s].min())),int(np.ceil(y[s].max())),int(np.floor(x[s].min())),int(np.ceil(x[s].max())),LY_[qa],LX_[qa],ce,W[c]))
         m[cs]=1
-    for c in np.where((m<.02)&(W>300))[0]:
+    for c in np.where((m<.02)&(W>1.5))[0]:
         s=T==c; q0=e[max(0,int(y[s].min())):int(np.ceil(y[s].max())),max(0,int(x[s].min())):int(np.ceil(x[s].max()))]
-        if q0.size==0 or (q0>.022).mean()>.04: continue
+        if W[c]<=300:   # kiçik gizli üz: yalnız öz teksellərinə bax
+            q1=e[int(np.ceil(y[s].min()-.3)):int(np.floor(y[s].max()+.3)),int(np.ceil(x[s].min()-.3)):int(np.floor(x[s].max()+.3))]; q0=q1 if q1.size else q0
+            if np.median(q0)>.022: continue
+        elif q0.size==0 or (q0>.022).mean()>.04: continue
         ce=(P[s]*ar[s,None]).sum(0)/ar[s].sum(); no=(N[s]*ar[s,None]).sum(0)/ar[s].sum(); _,q=kd.query(np.r_[ce,no*.6],k=10); out.append((int(np.floor(y[s].min())),int(np.ceil(y[s].max())),int(np.floor(x[s].min())),int(np.ceil(x[s].max())),LY_[q],LX_[q],ce,W[c]))
     return out
 def thin(a,isl,W=15):
@@ -117,9 +120,17 @@ def texmap(d,H):
         x0,y0=np.maximum(np.floor(u.min(0)).astype(int),0); x1,y1=np.minimum(np.ceil(u.max(0)).astype(int)+1,H)
         den=(u[1,1]-u[2,1])*(u[0,0]-u[2,0])+(u[2,0]-u[1,0])*(u[0,1]-u[2,1])
         if abs(den)<1e-9 or x1<=x0 or y1<=y0: continue
-        gx=np.arange(x0,x1)[None,:]; gy=np.arange(y0,y1)[:,None]; a=((u[1,1]-u[2,1])*(gx-u[2,0])+(u[2,0]-u[1,0])*(gy-u[2,1]))/den; b=((u[2,1]-u[0,1])*(gx-u[2,0])+(u[0,0]-u[2,0])*(gy-u[2,1]))/den; c=1-a-b; m=(a>-.02)&(b>-.02)&(c>-.02)
+        gx=np.arange(x0,x1)[None,:]; gy=np.arange(y0,y1)[:,None]; a=((u[1,1]-u[2,1])*(gx-u[2,0])+(u[2,0]-u[1,0])*(gy-u[2,1]))/den; b=((u[2,1]-u[0,1])*(gx-u[2,0])+(u[0,0]-u[2,0])*(gy-u[2,1]))/den; c=1-a-b; ep=.05*max(np.hypot(*(u[1]-u[0])),np.hypot(*(u[2]-u[1])),np.hypot(*(u[0]-u[2])))/abs(den); m=(a>-ep)&(b>-ep)&(c>-ep)
         if m.any(): PM[y0:y1,x0:x1][m]=(a[...,None]*x[0]+b[...,None]*x[1]+c[...,None]*x[2])[m]; NM[y0:y1,x0:x1][m]=n
     return PM,NM
+def rim(a,PM):
+    """adalararası tekselə ən yaxın öz teksel (kənar hamarlanması qonşu adanı oxumasın)"""
+    from scipy.ndimage import distance_transform_edt as edt
+    g=np.isnan(PM[...,0]); d,ix=edt(g,return_indices=True); w=g&(d<4); o=a.copy(); o[w]=a[ix[0][w],ix[1][w]]; return o
+def gap(a,PM,sc):
+    """yarım ölçülü xəritə: adalararası tekselə qonşuların tündü (günəş ağ xətt kimi sızmasın)"""
+    from scipy.ndimage import minimum_filter
+    h=a.shape[0]; v=~np.isnan(PM[...,0]); im=v[:h*sc,:h*sc].reshape(h,sc,h,sc).all((1,3)); b=np.where(im[...,None],a,np.inf); mn=minimum_filter(b,(3,3,1),mode='nearest'); g=~im&np.isfinite(mn[...,0]); a=a.copy(); a[g]=mn[g]; return a
 def outr(p,rooms,e=.015):
     """nöqtə heç bir otağın daxilində deyil"""
     return np.min([np.max([r[1]-p[...,0],p[...,0]-r[3],r[2]-p[...,1],p[...,1]-r[4]],axis=0) for r in rooms],axis=0)>e
@@ -128,7 +139,9 @@ def trims(D,mats,rooms,PM,NM,LMS):
     from scipy.spatial import cKDTree
     ti=[i for i,n in enumerate(mats) if n.split('.')[0]=='trim']; f=np.nonzero(np.isin(D['mat'],ti))[0]
     if not len(f): return 0
-    t=D['tri'][f]; X=D['pos'][t]; g=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); g/=np.maximum(np.linalg.norm(g,axis=1),1e-12)[:,None]; c=X.mean(1); h=g*np.array([1,1,0]); h/=np.maximum(np.linalg.norm(h,axis=1),1e-9)[:,None]; bad=outr(c+h*.13,rooms)&~outr(c-h*.13,rooms)&(np.abs(g[:,2])<.97)
+    t=D['tri'][f]; X=D['pos'][t]; g=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); g/=np.maximum(np.linalg.norm(g,axis=1),1e-12)[:,None]; c=X.mean(1); h=g*np.array([1,1,0]); h/=np.maximum(np.linalg.norm(h,axis=1),1e-9)[:,None]; up=np.abs(g[:,2])>=.97; bad=np.zeros(len(f),bool)
+    for w in(.05,.08,.10,.13): bad|=outr(c+h*w,rooms)&~outr(c-h*w,rooms)&~up   # nazik arakəsmədə uzaq nöqtə qonşu otağa düşür
+    bad|=up&(((c[:,2]>2)&(g[:,2]>0))|((c[:,2]<.2)&(g[:,2]<0)))
     v=np.unique(t[bad]); fb=np.isin(t,v).any(1); fb=f[fb]; v=np.unique(D['tri'][fb]); D['tri'][fb]=D['tri'][fb][:,::-1]; D['nor'][v]*=-1
     ok=~np.isnan(PM[...,0])&(LMS['lamp'].max(-1)+LMS['sky'].max(-1)>.03); ok&=~outr(np.nan_to_num(PM)+NM*.03,rooms); iy,ix=np.nonzero(ok); s=slice(None,None,5); iy,ix=iy[s],ix[s]; kd=cKDTree(np.c_[PM[iy,ix],NM[iy,ix]*.12]); n=D['nor'][v].copy(); n[:,2]*=.25; n/=np.maximum(np.linalg.norm(n,axis=1),1e-9)[:,None]
     _,q=kd.query(np.c_[D['pos'][v]+n*.05,n*.12],k=8)
@@ -218,13 +231,17 @@ for k in KS:
     msk=None; isl=None
     if os.path.exists(f'{B}/{k}_sky.npy'):
         from scipy.ndimage import binary_dilation,binary_opening
-        e=np.load(f'{B}/{k}_sky.npy').astype(np.float32).max(-1)+(np.load(f'{B}/{k}_lamp.npy').astype(np.float32).max(-1) if os.path.exists(f'{B}/{k}_lamp.npy') else 0); dk=e<(.022 if k in 'ABCSEFX' else .008); dk=binary_opening(dk,np.ones((3,3))); msk=dk|binary_dilation(dk,iterations=1); msk=grow(msk,e) if k in 'ABCSEFX' else msk; dl=dict(np.load(f'{B}/{k}_L.npz')); isl=islands(dl,e.shape[0]) if k!='SITE' else None; DD=dead(dl,e,e.shape[0],J['mats']['L'].index('steel') if k in 'FX' and 'steel' in J['mats']['L'] else -1) if k in 'ABCSEFX' else []; PN=texmap(dl,e.shape[0]) if k in 'ABCS' else None
-        if PN:   # divarın otaqdan kənarda qalan hissəsi (çöl işığı düşür) görünmür: doldurulsun
+        e=np.load(f'{B}/{k}_sky.npy').astype(np.float32).max(-1)+(np.load(f'{B}/{k}_lamp.npy').astype(np.float32).max(-1) if os.path.exists(f'{B}/{k}_lamp.npy') else 0)
+        dl=dict(np.load(f'{B}/{k}_L.npz')); isl=islands(dl,e.shape[0]) if k!='SITE' else None; PN=texmap(dl,e.shape[0]) if k in 'ABCSEF' else None
+        if PN and k in 'ABCS':   # divarın otaqdan kənarda qalan hissəsinə çöl işığı düşür: görünmür, sıfırlansın
             RM=J['info']['rooms']; ou=outr(np.nan_to_num(PN[0])+PN[1]*.02,RM)&(np.abs(PN[1][...,2])<.3)&~np.isnan(PN[0][...,0]); no_=0
             for (x0,y0),(x1,y1) in zip(*isl):
                 w=(slice(int(y0),int(np.ceil(y1))),slice(int(x0),int(np.ceil(x1)))); o_=ou[w]
-                if o_.any() and ((~o_)&(e[w]>=.03)&~np.isnan(PN[0][w][...,0])).sum()>6: msk[w]|=o_; no_+=1
+                if o_.any() and ((~o_)&~np.isnan(PN[0][w][...,0])).sum()>6: e[w][o_]=0; no_+=1
+        dk=e<(.022 if k in 'ABCSEFX' else .008); dk=binary_opening(dk,np.ones((3,3))); msk=dk|binary_dilation(dk,iterations=1); msk=grow(msk,e) if k in 'ABCSEFX' else msk;  DD=dead(dl,e,e.shape[0],J['mats']['L'].index('steel') if k in 'FX' and 'steel' in J['mats']['L'] else -1) if k in 'ABCSEFX' else []; PN=texmap(dl,e.shape[0]) if k in 'ABCSEF' else None
+        if PN and k in 'ABCS':
             LMS={m:np.load(f'{B}/{k}_{m}.npy').astype(np.float32) for m in('sky','lamp','sun') if os.path.exists(f'{B}/{k}_{m}.npy')}; print(k,'otaqdan kenar ada',no_,'cevrilen plintus/karniz',trims(GD['P'],J['mats']['P'],RM,*PN,LMS))
+        if k=='B': g_=GD['L']['pos']; g_[(g_[:,0]<.001)&(np.abs(g_[:,1]-6.45)<.002),1]=6.53   # divar ucu qonşu C dəhlizinə 3 sm girirdi
         if k=='B':   # mətbəx dolabının qarşısında artıq qalmış plintus
             g_=GD['P']; c_=g_['pos'][g_['tri']].mean(1); n_=len(g_['tri']); r_=np.isin(g_['mat'],[i for i,q in enumerate(J['mats']['P']) if q.split('.')[0]=='trim'])&(np.abs(c_[:,0]-.63)<.03)&(c_[:,2]<.1)&(c_[:,1]>8.5)
             P_=np.nan_to_num(PN[0],nan=9.); msk|=(np.abs(P_[...,0]-.63)<.030)&(P_[...,2]<.02)&(P_[...,1]>8.5)&(P_[...,1]<14.65)
@@ -236,6 +253,7 @@ for k in KS:
             a=np.load(f).astype(np.float32); sc_=len(msk)//len(a); a0=a.copy(); es=e[::sc_,::sc_] if k!='SITE' else None; a=np.where((es>=.03)[...,None],np.maximum(a,2e-5),a) if es is not None else a; a[msk[::sc_,::sc_]]=0
             for q in DD: a[q[0]//sc_:q[1]//sc_+1,q[2]//sc_:q[3]//sc_+1]=np.maximum(np.median(a0[q[4]//sc_,q[5]//sc_],axis=0)*.8,1e-4)
             p=a[a.sum(-1)>0]; hi=float(np.percentile(p,99.7 if m!='lamp' else 99.4)) if len(p) else 1.; hi=max(hi,1e-3); hi=min(hi,4.2) if m=='lamp' and k in 'ABCSEFX' else hi; mx[m]=hi; inner(a,isl,sc_,a0,es) if isl is not None else 0; a=fill(a); nt_=thin(a,[i/sc_ for i in isl],24//sc_) if isl is not None else 0
+            if PN: a=gap(a,PN[0],sc_) if sc_>1 else rim(a,PN[0])
             q=np.sqrt(np.clip(a/hi,0,1)); q[:4 if m!='sun' else 2]=1
             rng=np.random.default_rng(1); q=np.clip(q*255+rng.uniform(-.5,.5,q.shape),0,255); Image.fromarray(np.round(q).astype(np.uint8)).save(f'{OUT}/{k}_{m}.webp',quality=95 if m!='sun' else 88,method=6)
     if 'sky' not in mx:

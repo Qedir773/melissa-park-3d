@@ -69,8 +69,8 @@ export function lmSet(k,h){ if(lmc.has(k)) return lmc.get(k); const o={srgb:fals
   const s={uLS:{value:t('sky')},uLL:{value:t('lamp')},uLU:{value:h.mx.sun===undefined?BLACK:t('sun')},uMx:{value:C3(h.mx.sky||1,h.mx.lamp||0,h.mx.sun||0)},uSw:{value:C3(0,0,0)},uSe:{value:C3(0,0,0)}}; s.ready=Promise.all([s.uLS,s.uLL,s.uLU].map(q=>q.value.ready)); lmc.set(k,s); return s }
 const px=v=>{const t=new T.DataTexture(new Uint8Array([v,v,v,255]),1,1); t.needsUpdate=true; return t}; export const WHITE=px(255), BLACK=px(0);
 // ---------- material: işıq xəritəsi + otaq zondu
-const PV=`attribute vec2 aL; attribute vec4 aS,aM; varying vec2 vL; varying vec4 vS0,vM0; varying vec3 vWP;\n`;
-const PF=`varying vec2 vL; varying vec4 vS0,vM0; varying vec3 vWP; uniform sampler2D uLS,uLL,uLU; uniform vec3 uMx,uSky,uSw,uSe; uniform float uLampI,uGain,uEmi; uniform vec3 uWB;
+const PV=`attribute vec2 aL; attribute vec4 aS,aM; centroid varying vec2 vL; centroid varying vec4 vS0,vM0; varying vec3 vWP;\n`;
+const PF=`centroid varying vec2 vL; centroid varying vec4 vS0,vM0; varying vec3 vWP; uniform sampler2D uLS,uLL,uLU; uniform vec3 uMx,uSky,uSw,uSe; uniform float uLampI,uGain,uEmi; uniform vec3 uWB;
 vec3 lmE(){vec3 s=texture2D(uLS,vL).rgb*vS0.rgb; vec3 l=texture2D(uLL,vL).rgb*vM0.rgb; vec2 b=texture2D(uLU,vL).rg*vec2(vS0.a,vM0.a); s*=s;l=pow(l,vec3(1.78))*uWB;b*=b; return s*uMx.x*uSky+l*uMx.y*uLampI LAMPK+(b.x*uSw+b.y*uSe)*uMx.z;}\n`;
 export function patch(m,k,lm,{ext=false,vpre='',vpost='',fpre='',fcol='',fnor='',fout='',lampk='',unis={},box=null,noenv=false}={}){
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{uLS:lm.uLS,uLL:lm.uLL,uLU:lm.uLU,uMx:lm.uMx,uSw:lm.uSw,uSe:lm.uSe,uSky:U.sky,uLampI:ext?U.lampX:U.lampI,uWB:ext?WB0:WB1,uGain:ext?U.ge:U.gi,uEmi:ext?U.emx:U.emi,...hazeU,...unis});
@@ -78,6 +78,10 @@ export function patch(m,k,lm,{ext=false,vpre='',vpost='',fpre='',fcol='',fnor=''
     let f=s.fragmentShader; if(box){ Object.assign(s.uniforms,box); f=f.replace('#include <envmap_physical_pars_fragment>',T.ShaderChunk.envmap_physical_pars_fragment.replace('vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );',`vec3 lp=(uBxI*vec4(vWP,1.)).xyz, ld=mat3(uBxI)*reflectVec; vec3 a=(uBx1-lp)/ld,b=(uBx0-lp)/ld,mm=max(a,b); float di=max(min(min(mm.x,mm.y),mm.z),0.); vec3 hv=mat3(uBxM)*(lp+ld*di-uBxP); reflectVec=mix(normalize(hv),reflectVec,smoothstep(.45,.9,roughness)*.5);
  vec4 envMapColor = textureLod( envMap, reflectVec, roughnessToMip( roughness ) );`)); }
     f=f.replace('#include <lights_fragment_maps>',()=>'vec3 lmI=lmE(); irradiance+=lmI;\n'+T.ShaderChunk.lights_fragment_maps.replace('irradiance += getIBLIrradiance( geometryNormal );',''));
+    // tam yandan görünən gizli üz (qutu birləşməsi) MSAA kənarında göyü əks etdirib ağ nöqtə verirdi
+    // günəş səthə demək olar paralel düşəndə qabarıqlıq xəritəsi ağ ləkələr yaradırdı: həndəsi bucaqla yumşaldılır
+    f=f.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=smoothstep(.0,.14,dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),directLight.direction));'));
+    f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\n {float gz=smoothstep(${ext?'0.,.015':'.01,.05'},abs(dot(normalize(vNormal),normalize(vViewPosition)))); reflectedLight.indirectSpecular*=gz; reflectedLight.directSpecular*=gz;}`);
     if(fcol) f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+fcol); if(fnor) f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+fnor);
     f=f.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive*uEmi;').replace('#include <opaque_fragment>',`${fout}\n outgoingLight=haze(outgoingLight*uGain,vWP);\n#include <opaque_fragment>`);
     s.fragmentShader=HAZE+fpre+'\n'+PF.replace('LAMPK',lampk)+(box?'uniform mat4 uBxI,uBxM; uniform vec3 uBx0,uBx1,uBxP;\n':'')+f; };
