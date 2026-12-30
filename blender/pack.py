@@ -227,6 +227,16 @@ def tjoin(d,Q,LN,mn=40):
 for k in KS:
     J=json.load(open(f'{B}/{k}.json')); src={int(a):b for a,b in J['src'].items()}; mx={}
     GD={c:dict(np.load(f'{B}/{k}_{c}.npz')) for c in 'LP' if c in J['mats']}
+    # E dəhlizində 2E mənzilinin qapı təbəqəsi öz yerinə (8.35 -> 8.30); taxta damarı qapı boyunca şaquli getsin
+    for q_ in [i for i,v in src.items() if v['part'].startswith('leaf:x:8.350')]:
+        src[q_]['part']=src[q_]['part'].replace('8.350','8.300')
+        for z_ in GD.values(): z_['pos'][np.unique(z_['tri'][z_['src']==q_]),1]-=.05
+    for c_,g_ in GD.items():
+        nm_=[q.split('.')[0] for q in J['mats'][c_]]; tall=np.array([i for i,v in src.items() if v['box'][5]-v['box'][2]>.9 or k in 'FE'])
+        t_=g_['tri'][np.isin(g_['mat'],[i for i,q in enumerate(nm_) if q=='door_entry'])|(np.isin(g_['mat'],[i for i,q in enumerate(nm_) if q=='walnut'])&np.isin(g_['src'],tall))]
+        if len(t_):
+            sw=np.zeros(len(g_['pos']),bool); p_,w_=g_['pos'][t_],g_['uv'][t_]; e1,e2=p_[:,1,2]-p_[:,0,2],p_[:,2,2]-p_[:,0,2]; u1,u2=w_[:,1]-w_[:,0],w_[:,2]-w_[:,0]; du=np.abs(e1*u2[:,1]-e2*u1[:,1]); dv=np.abs(e1*u2[:,0]-e2*u1[:,0]); sw[t_[dv<du]]=True
+            print(k,c_,'cevrilen damar tepe',int(sw.sum()),'/',len(np.unique(t_))); g_['uv'][sw]=g_['uv'][sw][:,::-1]
     if k in 'ABCSEFX': print(k,'aralanan ucbucaq',apart(list(GD.values())))
     msk=None; isl=None
     if os.path.exists(f'{B}/{k}_sky.npy'):

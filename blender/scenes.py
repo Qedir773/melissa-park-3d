@@ -216,7 +216,7 @@ def Eh():
     for i in range(24): y=8.6+i*.24; box(13.78,y,.1,13.805,y+.17,H-.12,'walnut',.003,rot=True)
     skirt(6.88,6.68,20.59,8.25,[('S',6.88,8.07),('S',12.61,13.67),('S',17.89,19.03),('N',9.2,10.36),('N',13.7,16.6),('N',18.5,19.6),('W',6.6,7.7),('E',6.8,8.0)])
     for a,b in((6.99,7.99),(12.69,13.59),(17.96,18.96)): door('x',6.63,a,b,.1,leaf=False); floor(a,6.58,b,6.68,'marble_black'); leaf('x',6.58,a,b,1,rev=a>17)
-    door('x',8.3,9.28,10.28,.1,leaf=False); floor(9.28,8.25,10.28,8.35,'marble_black'); door('y',6.83,6.69,7.6,.1,leaf=False); door('y',20.64,6.93,7.93,.1,leaf=False); floor(6.78,6.69,6.88,7.6,'marble_black'); floor(20.59,6.93,20.69,7.93,'marble_black'); leaf('x',8.35,9.28,10.28,-1,rev=True); leaf('y',6.78,6.69,7.6,1); leaf('y',20.69,6.93,7.93,-1); liftleaf(); core()
+    door('x',8.3,9.28,10.28,.1,leaf=False); floor(9.28,8.25,10.28,8.35,'marble_black'); door('y',6.83,6.69,7.6,.1,leaf=False); door('y',20.64,6.93,7.93,.1,leaf=False); floor(6.78,6.69,6.88,7.6,'marble_black'); floor(20.59,6.93,20.69,7.93,'marble_black'); leaf('x',8.30,9.28,10.28,-1,rev=True); leaf('y',6.78,6.69,7.6,1); leaf('y',20.69,6.93,7.93,-1); liftleaf(); core()
     with grp() as g: door('x',8.3,18.6,19.5,.1,0,open_=0,side=-1,m='door')
     box(18.75,8.225,2.25,19.35,8.245,2.4,'green_exit',.003,lm='N'); plant(16.1,14.15,1.6,3,pr=.2); plant(14.15,14.15,1.3,1,pr=.2)
     for i in range(8): x=7.7+i*1.72; hall_light(x-.55,7.42,x+.55,7.48,9)

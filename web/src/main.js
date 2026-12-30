@@ -2,7 +2,7 @@ import {T,V3,U,Q,R,scene,camera,canvas,S,sun,sunFar,setTime,loadTables,loadSky,p
 import {buildTrees,buildGrass,floraLod,grassStep,FL} from './flora.js';
 import {W,SL,Z0,floorZ,setFloors,buildTowers,buildSite,buildCity,buildImpostors,loadWorld} from './world.js';
 import {buildCars,carLod,CARS} from './cars.js';
-import {G,TYPES,UNITS,COR,toF,initInterior,buildLOD,bounce,probeStep,dirtyAll,mirrorStep,skyEnv,loadHQ,place,hide,mirG} from './interior.js';
+import {lodBias,G,TYPES,UNITS,COR,toF,initInterior,buildLOD,bounce,probeStep,dirtyAll,mirrorStep,skyEnv,loadHQ,place,hide,mirG} from './interior.js';
 import {N,O,P,L,F2W,flyTo,navStep,initInput,inp,enterFloor,enterYard,sight,callLift,goFloor,lock,unlock,setFov,preHeads,clearInput} from './nav.js';
 import * as A from './audio.js';
 import {TX} from './i18n.js';
@@ -34,7 +34,7 @@ async function toComplex(push){ st.v='complex'; st.u=null; N.mode='orbit'; await
 async function closeCut(){ showUnitHQ(null); if(cut.n){ G.lod.visible=false; const n=cut.n; cut.hide=false; await tween(.8,k=>setFloors(n,1-k,false)); cut.n=0; setFloors(0,0,false) } G.lod.visible=false }
 async function toBuilding(){ st.v='build'; st.u=null; N.mode='orbit'; ui(); setShadow(); const f=flyTo(bldView(),1.7); await closeCut(); buildLOD(); return f }
 async function toFloor(n,e=st.e){ const was=cut.n; st.v='floor'; st.n=n; st.e=e; st.u=null; N.mode='orbit'; showUnitHQ(null); ui(); busy(1); try{ await buildLOD() } finally{ busy(-1) } if(st.v!=='floor'||st.n!==n) return; lodAt(n,null); flyTo(floorView(n,e),was===n?1.1:2.3); if(was!==n){ if(was&&was<n){setFloors(n,1,true);cut.n=n} else { setFloors(n,0,true); cut.n=n; G.lod.visible=true; A.whoosh(); await tween(1.15,k=>setFloors(n,k,true)) } } setShadow(); ui() }
-function lodAt(n,u){ G.lod.visible=true; G.lod.position.y=floorZ(n); for(const [id,g] of G.lodN){ const q=g.userData.u; g.visible=!(u&&q.id===u.id); q.dim.value=u?.34:(st.v==='floor'&&q.e!==st.e?.42:1) } }
+function lodAt(n,u){ G.lod.visible=true; lodBias(24); G.lod.position.y=floorZ(n); for(const [id,g] of G.lodN){ const q=g.userData.u; g.visible=!(u&&q.id===u.id); q.dim.value=u?.34:(st.v==='floor'&&q.e!==st.e?.42:1) } }
 let uh=null; function showUnitHQ(H){ if(uh&&uh!==H){ hide(uh); uh.ceil.visible=true; N.act.delete(uh) } uh=H }
 async function toUnit(u){ st.v='unit'; st.u=u; st.e=u.e; N.mode='orbit'; ui(); setShadow(); flyTo(unitView(u),1.5); if(cut.n!==st.n){ await buildLOD(); setFloors(st.n,1,true); cut.n=st.n } lodAt(st.n,null); for(const g of G.lodN.values()) g.userData.u.dim.value=g.userData.u.id===u.id?1:.34; busy(1); let H; try{ H=await loadHQ(u.t) } finally{busy(-1)} if(st.v!=='unit'||st.u!==u) return; showUnitHQ(H); for(const k of [...N.act]) if(k!==H){hide(k);N.act.delete(k)} place(H,u,floorZ(st.n)); H.ceil.visible=false; N.act.add(H); lodAt(st.n,u); st.sh=1 }
 let fq=Promise.resolve(); const fade=f=>fq=fq.then(()=>fade1(f)).catch(e=>console.error(e)); const fade1=async f=>{ $('#fade').classList.add('on'); await new Promise(r=>setTimeout(r,340)); try{ await f() } finally { await new Promise(r=>setTimeout(r,60)); $('#fade').classList.remove('on') } };
