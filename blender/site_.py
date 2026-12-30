@@ -1,6 +1,7 @@
 # Həyət və küçələr (dünya koordinatları: x şərq, y şimal, metr)
 from scenes import *
 from ext import *
+from street import *
 import shapely
 from shapely.geometry import Polygon,LineString,Point,box as SB,MultiPolygon
 from shapely.ops import unary_union
@@ -74,17 +75,32 @@ def SITE():
     walk=(BU.buffer(3.4,join_style='mitre')|plaza|LB(-8,39.6,100,45)|roads.buffer(1.9)|LB(92.5,-18,137.5,17.2)).intersection(R)-roads-park_-bike-BU
     pitch=LB(95,-10,135,10); PR=LB(98,-7.6,132,7.6); play=unary_union([Point(LW(20+4*math.cos(a),-23.8+2.2*math.sin(a))).buffer(4.2) for a in(0,2.1,4.2)]); play2=Point(LW(67,-23.6)).buffer(5.6,48)
     walk=walk-pitch-play-play2; lawn=R-roads-park_-bike-walk-pitch-play-play2-BU
+    ZC=[(.1,2.0),(24.7,2.8),(50.95,2.1)]   # piyada keçidləri (X mərkəz, en)
+    path=unary_union([LB(c-w/2,18.6,c+w/2,25.0) for c,w in ZC]+[LB(c-w/2,31.6,c+w/2,37.1) for c,w in ZC])-roads-park_-BU
+    pad=LB(-8.6,33.4,-3.0,36.0)-roads-park_-bike; walk=(walk|path|pad)-park_-roads; lawn=lawn-path-pad
     ZW,ZL=.12,.15
-    poly(roads,0,'asphalt'); poly(park_,.02,'pavers'); poly(bike,.06,'bike'); poly(plaza.intersection(walk),ZW,'paving'); poly(walk-plaza,ZW,'pavers'); poly(lawn,ZL,'grass'); edge(lawn,ZW-.02,ZL,'curb'); poly(pitch-PR,ZW,'pitch_g'); poly(PR,ZW,'pitch_r'); poly(play,ZW,'rub_t'); poly(play2,ZW,'rub_b'); 
-    low=roads|park_; bs=poly(R-low,ZW-.015,'curb'); bs['base']=1; bs=poly(low&R,-.012,'curb'); bs['base']=1; rb=edge(low.buffer(.0),0,ZW+.02,'curb',True); rb['base']=1
+    poly(roads,0,'asphalt'); poly(park_,.02,'pavers'); poly(bike,.06,'bike'); poly(plaza.intersection(walk),ZW,'paving'); poly(walk-plaza,ZW,'pavers'); poly(lawn,ZL,'grass'); edge(lawn,ZW-.02,ZL,'curb'); poly(((lawn.buffer(.09)-lawn)&walk)-play-play2,ZW+.022,'curb'); poly(pitch-PR,ZW,'pitch_g'); poly(PR,ZW,'pitch_r'); poly(play,ZW,'rub_t'); poly(play2,ZW,'rub_b'); 
+    low=roads|park_; bs=poly(R-low,ZW-.015,'curb'); bs['base']=1; bs=poly(low&R,-.012,'curb'); bs['base']=1; rb=edge(low.buffer(.0),0,ZW+.02,'curb'); rb['base']=1
     # döşəmə ətrafı bordür (yol kənarı)
-    poly((roads.buffer(.16)-roads-park_).intersection(R),ZW+.025,'curb')
+    ramp=unary_union([LB(c-w/2-.1,24.4,c+w/2+.1,32.2) for c,w in ZC]); cb=(roads.buffer(.16)-roads-park_).intersection(R); poly(cb-ramp,ZW+.025,'curb'); poly(cb&ramp,ZW-.02,'curb')
+    tact=unary_union([LB(c-w/2,24.05,c+w/2,24.65)|LB(c-w/2,31.95,c+w/2,32.55) for c,w in ZC])&walk; poly(tact,ZW+.012,'tactile')
     # yol nişanları
     M=[]; 
+    zz=unary_union([LB(c-w/2-.5,24.5,c+w/2+.5,32) for c,w in ZC])
     for i in range(0,24): M.append(LB(-6+i*4.2,28.24,-6+i*4.2+2,28.36))
-    for y in(25.15,31.5): M.append(LB(-6,y-.05,97,y+.05))
-    poly(unary_union(M).intersection(roads),.012,'mark_w'); 
-    for i in range(5): poly(unary_union([LB(28+i*0+k*.9,25.1,28.45+k*.9,31.5) for k in range(4)]) if i==0 else Point(0,0).buffer(.001),.011,'mark_w')
+    for y in(25.2,31.45): M.append(LB(-6,y-.05,97,y+.05))
+    M=[unary_union(M)-zz]
+    for c,w in ZC:   # zebra: zolaqlar hərəkət istiqamətinə paralel
+        for k in range(7): M.append(LB(c-w/2,25.02+k*.95,c+w/2,25.02+k*.95+.48))
+        M+=[LB(c-w/2-1.35,25.25,c-w/2-1.0,28.2),LB(c+w/2+1.0,28.4,c+w/2+1.35,31.4)]
+    def arrow(x,y,d): M.append(LP([(x,y-.07),(x+d*1.5,y-.07),(x+d*1.5,y-.26),(x+d*2.5,y),(x+d*1.5,y+.26),(x+d*1.5,y+.07),(x,y+.07)][::d]))
+    for x in(9,38,66,88): arrow(x,26.75,1); arrow(x+3,29.9,-1)
+    for l in(north,west):   # digər küçələrin ox xətti
+        c=l.centroid; 
+    for q in([(-44,-51.5),(-20,-55),(27,-57.5),(60,-62),(113,-69.5),(126,-70)],[(-8,-57),(-12,-130),(-16,-188),(-10,-240),(4,-285)]):
+        l=LineString(q)
+        for i in range(int(l.length/5)): a=l.interpolate(i*5+3.5); b=l.interpolate(i*5+5.5); M.append(LineString([a,b]).buffer(.06,cap_style='flat'))
+    poly(unary_union(M).intersection(roads),.012,'mark_w')
     pk=[LB(4+i*24+j*2.5-.05,20.4,4+i*24+j*2.5+.05,24.9) for i in range(4) for j in range(9)]+[LB(2+i*26+j*2.45-.05,31.7,2+i*26+j*2.45+.05,36.4) for i in range(4) for j in range(10)]; poly(unary_union(pk).intersection(park_),.032,'mark_w')
     poly(LB(-6,37.95,96,38.05).intersection(bike),.07,'mark_w')
     # futbol xətləri
@@ -114,8 +130,8 @@ def SITE():
         g=(lampost() if kind==0 else roadlamp()); g.put(x=p[0],y=p[1],z=z,rz=FA+rz); 
         if kind==0: lamp('POINT',p[0],p[1],z+4.75,150,(1,.80,.55),.25); LMP.append([p[0],p[1],z+4.75,1])
         else: q=Vector((0,1.85)); q.rotate(Matrix.Rotation(FA+rz,2)); lamp('SPOT',p[0]+q.x,p[1]+q.y,z+8.6,620,(1,.78,.50),.2,spread=2.5); LMP.append([p[0]+q.x,p[1]+q.y,z+8.65,2])
-    for i in range(8): lp(-1+i*12.4,-12.6,0); 
-    for i in range(7): lp(5+i*12.4,-18.4,0)
+    for x in(.2,15.4,30.6,48.6,61,76.2,90.5): lp(x,-12.6,0)
+    for x in(4.8,20,35.5,51,65.6,80.8): lp(x,-18.4,0)
     for i in range(6): lp(2+i*17.5,19.4,1); lp(10+i*17.5,36.7,1,pi)
     for x in(94,115,136): lp(x,17.2,1,pi); lp(x,-17.2,1,0)
     for q in blocks:
@@ -130,6 +146,32 @@ def SITE():
             p=c.interpolate(i*30); 
             if any(math.dist((p.x,p.y),q[:2])<14 for q in LMP) or roads.contains(p.buffer(.3)) and False or BU.buffer(2).contains(p) : continue
             lp(0,0,0,wd=(p.x,p.y))
+    # yol avadanlığı
+    for X,Y in((7.2,27.1),(21.3,29.6),(35.5,27.4),(47.0,29.9),(63.1,26.9),(80.2,29.4)): putw(manhole(),X,Y,.004,random.uniform(0,3))
+    for q in((-36,-52.6),(3,-56.4),(44,-59.6),(92,-66.8),(-9.7,-84),(-13.6,-150),(-14.4,-205)): manhole().put(x=q[0],y=q[1],z=.004,rz=random.uniform(0,3))
+    for i in range(5): putw(drain(),4+i*21.3,25.10,.004); putw(drain(),14+i*21.3,31.52,.004)
+    for X in(43.5,71.5): putw(bump(6.7),X,28.3,.004)
+    for X,Y,L,a in((23.0,24.35,(0,),-pi/2),(26.6,32.25,(0,),pi/2),(49.4,24.35,(0,),-pi/2),(52.6,32.25,(0,),pi/2),(-1.6,24.35,(1,5),-pi/2),(42.6,24.3,(5,),-pi/2) if 0 else (-1.3,32.25,(0,),pi/2),(74.0,24.3,(2,),0),(25.6,37.05,(2,),0),(91.5,32.2,(1,),pi/2),(95.5,39.35,(6,),pi/2),(-6.4,39.35,(6,),-pi/2)): putw(sign(L),X,Y,ZW,a)
+    for i,m in enumerate(('bin_g','bin_b','bin_y')): putw(container(m),-7.75+i*1.75,34.9,ZW,pi+random.uniform(-.04,.04))
+    with grp() as g:
+        box(-2.85,.72,0,2.85,.80,1.55,'stone_wall',.004); box(-2.85,-.7,0,-2.77,.72,1.55,'stone_wall',.004); box(2.77,-.7,0,2.85,.72,1.55,'stone_wall',.004); [box(-2.9+q[0],q[1],1.55,-2.9+q[2],q[3],1.60,'curb',.004) for q in((0,.68,5.8,.84),(0,-.74,.17,.68),(5.63,-.74,5.8,.68))]
+    putw(g,-6.0,34.75,ZW,pi) if 0 else putw(g,-6.0,35.05,ZW,0)
+    for c,w in ZC:
+        for X in(c-w/2-.35,c+w/2+.35): [putw(bollard(),X,Y,ZW) for Y in(24.45,32.15)]
+    for i in range(12):
+        X=1+i*7.6
+        if abs(X-43.3)<9: continue
+        putw(litter(),X+1.35,-18.15,ZW); 
+        if i%2: putw(litter(),X+4.3,-12.85,ZW)
+    FLW=[]   # gül kolları: [x,y,z,növ] -> brauzerdə kart kimi çəkilir
+    for i,(X,Y) in enumerate(((13.6,-13.5),(9.4,-13.5),(42.4,-5.0),(38.2,-5.0),(71.3,-5.0),(67.0,-5.0),(31.5,-13.9),(55.2,-13.9),(31.5,-17.2),(55.2,-17.2))):
+        putw(planter(seed=i),X,Y,ZW)
+        for q in range(9): FLW.append([*LW(X-.52+q*.13+random.uniform(-.03,.03),Y+random.uniform(-.13,.13)),ZW+.41,0 if q%3 else 1])
+    c=LW(43.3,-15.5)
+    for r,n,k in((2.15,46,0),(1.86,38,0),(1.58,28,1),(1.34,24,1),(.82,18,0),(.52,12,1),(.2,5,1)):
+        for j in range(n): a=j/n*2*pi+r+random.uniform(-.05,.05); q=r+random.uniform(-.06,.06); FLW.append([c[0]+q*math.cos(a),c[1]+q*math.sin(a),ZW+(.38 if r>1.2 else .73),k])
+    for X,Y,a in((91.5,-3.6,0),(-3.4,16.5,pi/2),(60.5,16.8,0)): p=LW(X,Y); ph('utility_box_01',p[0],p[1],ZL-.02,FA+a,tris=1400)
+    for X,Y in((-3.2,24.0),(76.0,37.0) if 0 else (72.3,24.0)): p=LW(X,Y); ph('fire_hydrant',p[0],p[1],ZW,FA,tris=2600,pick=[0,2,4,6,8])
     # skamyalar
     for i in range(12):
         X=1+i*7.6
@@ -137,7 +179,10 @@ def SITE():
         putw(bench(),X,-18.1,ZW,pi); putw(bench(),X+3,-12.9,ZW,0)
     # dairəvi meydanın mərkəzi: su/çiçək halqası
     c=LW(43.3,-15.5)
-    for r,h0,m in((2.6,.5,'stone_wall'),(1.2,.85,'stone_wall')): lathe([(r,0),(r,h0),(r-.25,h0),(r-.25,h0-.12)],c[0],c[1],ZW,m,48,'P'); lathe([(r-.24,h0-.1),(0,h0-.1)],c[0],c[1],ZW,'hedge',36,'P')
+    for r,h0,m in((2.6,.5,'stone_wall'),(1.2,.85,'stone_wall')):
+        o=lathe([(r,0),(r,h0-.02),(r-.02,h0),(r-.23,h0),(r-.25,h0-.02),(r-.25,h0-.12)],c[0],c[1],ZW,m,72,'P')
+        for d in o.data.uv_layers['uv0'].data: d.uv=(d.uv[0]*2*pi*r,d.uv[1]*(h0+.4))
+        lathe([(r-.24,h0-.1),(0,h0-.1)],c[0],c[1],ZW,'mulch',36,'P')
     # qazebo
     for X,Y in((56,-24.5),(33.6,-7.2)):
         with grp() as g:
@@ -178,7 +223,8 @@ def SITE():
     def hedge(X0,Y0,X1,Y1,h=.75,w=.6):
         n=int(math.dist((X0,Y0),(X1,Y1))/.35)+2; a=Vector(LW(X0,Y0)); b=Vector(LW(X1,Y1)); d=(b-a).normalized(); s=Vector((-d.y,d.x)); pr=[(-1,0),(-1.05,.5),(-.9,.94),(-.4,1.02),(.4,1.02),(.9,.94),(1.05,.5),(1,0)]
         def f(u,v): p=pr[round(u*7)]; c=a+(b-a)*v; q=Vector((c.x+s.x*p[0]*w/2,c.y+s.y*p[0]*w/2,ZL+p[1]*h)); return q+Vector(noise.noise_vector(q*3.1))*.07+Vector(noise.noise_vector(q*9))*.035
-        grid(8,n,f,'hedge',lm='P',sm=60)
+        grid(8,n,f,'hedge',lm='P',sm=60); HG.append([round(q,2) for q in(a.x,a.y,b.x,b.y,h,w)])
+        for v,k in((0,1),(1,-1)): P=[f(i/7,v) for i in range(8)]; me=bpy.data.meshes.new('g'); me.from_pydata(P,[],[tuple(range(8))[::k]]); me.update(); boxuv(me); link(me,'g','hedge','P')
     for i in range(3):
         X=i*28.87
         for a,b in((-.5,5.3),(17.8,25.5)): hedge(X+a,-4.6,X+b,-4.6)
@@ -196,7 +242,7 @@ def SITE():
             box(0,-.025,.97,X1-X0,.025,1.01,'steel',lm='P')
         putw(g,X0,-30.2,ZL+.4)
     # ağaclar (yerləşmə): növ 0 enliyarpaq,1 küknar/sərv,2 çəhrayı,3 kol
-    T=[]; ok=lambda p,r=1.2:lawn.contains(Point(p).buffer(r)) and BU.distance(Point(p))>3.0 and all(math.dist(p,t[:2])>2.6 for t in T)
+    T=[]; ok=lambda p,r=1.2:lawn.contains(Point(p).buffer(r)) and BU.distance(Point(p))>3.0 and all(math.dist(p,t[:2])>2.6 for t in T) and min(math.dist(p,LW(*q)) for q in((56,-24.5),(33.6,-7.2)))>4.2 and all(math.dist(p,q[:2])>1.7 for q in LMP)
     def tr(p,k,s): 
         if ok(p): T.append([round(p[0],2),round(p[1],2),k,round(s*random.uniform(.85,1.15),2),round(random.uniform(0,6.28),2)])
     for i in range(18):
@@ -209,6 +255,15 @@ def SITE():
         k+=1; p=(random.uniform(bx[0],bx[2]),random.uniform(bx[1],bx[3])); lx,ly=(Vector(p)-O).dot(EX),(Vector(p)-O).dot(EY)
         if -4<lx<92 and -31<ly<0 and random.random()<.8: continue
         if random.random()<.72: tr(p,random.choice((0,0,1,1,2,3,3)),random.uniform(.65,1.05))
+    MU=[]
+    for x,y,kd,sc_,r in T: R0=(.62 if kd!=3 else .5)*(.8+.35*sc_); MU.append(Polygon([(x+R0*(1+.13*math.sin(3*a+r)+.08*math.sin(7*a+r*2))*math.cos(a),y+R0*(1+.13*math.sin(3*a+r)+.08*math.sin(7*a+r*2))*math.sin(a)) for a in [k/20*2*pi for k in range(20)]]))
+    poly(unary_union(MU)&lawn,ZL+.012,'mulch',.004)
+    # qazon maskası (brauzerdəki 3D ot üçün): 1 piksel = 0.125 m
+    from PIL import Image as IM_,ImageDraw as ID_
+    b=R.bounds; k_=8; im=IM_.new('L',(int((b[2]-b[0])*k_)+1,int((b[3]-b[1])*k_)+1)); d_=ID_.Draw(im)
+    for q in polys(lawn.buffer(-.10)-unary_union(MU)):
+        d_.polygon([((x-b[0])*k_,(b[3]-y)*k_) for x,y in q.exterior.coords],fill=255); [d_.polygon([((x-b[0])*k_,(b[3]-y)*k_) for x,y in r_.coords],fill=0) for r_ in q.interiors]
+    im.save(ROOT+'/web/public/tex/lawn_mask.png',optimize=True)
     for x,y,kd,s,r in T:
         if kd==3: continue
         h=6.5*s; o=grid(8,6,lambda u,v:(x+(1.9*s if kd!=1 else 1.2*s*(1-v*.8)+.1)*math.sin(pi*max(.02,min(.98,v)))*math.cos(-2*pi*u),y+(1.9*s if kd!=1 else 1.2*s*(1-v*.8)+.1)*math.sin(pi*max(.02,min(.98,v)))*math.sin(-2*pi*u),(1.9*s if kd!=1 else .3)+v*(3.6*s if kd!=1 else h)),'treectx',closed=True,lm='P'); ctxo([o])
@@ -221,9 +276,10 @@ def SITE():
             if random.random()<.66: p=LW(2+i*26+j*2.45+1.22,34.1+random.uniform(-.25,.25)); CR.append([round(p[0],2),round(p[1],2),.02,round(FA+pi/2*(1 if random.random()<.5 else -1)+random.uniform(-.04,.04),3),random.randrange(8)])
     for X,Y,a in((36,26.6,0),(66,29.9,pi),(12,29.9,pi)): p=LW(X,Y); CR.append([round(p[0],2),round(p[1],2),0,round(FA+a,3),random.randrange(8)])
     for l in(north,west):
-        c=l.buffer(-1.6).exterior
+        c=l.buffer(-1.42).exterior
         for i in range(int(c.length/9)):
-            if random.random()<.42: a,b=c.interpolate(i*9),c.interpolate(i*9+.5); CR.append([round(a.x,2),round(a.y,2),0,round(math.atan2(b.y-a.y,b.x-a.x),3),random.randrange(8)])
+            a,b=c.interpolate(i*9),c.interpolate(i*9+.5); rz=math.atan2(b.y-a.y,b.x-a.x); u=Vector((math.cos(rz),math.sin(rz))); v=Vector((-u.y,u.x)); fp=Polygon([(a.x+u.x*q+v.x*w,a.y+u.y*q+v.y*w) for q,w in((-2.45,-.95),(2.45,-.95),(2.45,.95),(-2.45,.95))])
+            if random.random()<.55 and BU.distance(fp)>1.6 and fp.intersection(roads).area>.93*fp.area and not any(math.dist((a.x,a.y),q[:2])<6.2 for q in CR): CR.append([round(a.x,2),round(a.y,2),0,round(rz,3),random.randrange(8)])
     for x,y,z,a,_ in CR:
         with grp() as g: box(-2.1,-.85,.22,2.1,.85,.9,'black_glass'); box(-1.6,-.7,.9,1.1,.7,1.4,'black_glass')
         g.put(x=x,y=y,z=z,rz=a); ctxo(g.objs)
@@ -233,7 +289,7 @@ def SITE():
         # mağaza vitrinlərinin işığı
         c=q.exterior
         for i in range(int(c.length/11)): p=c.interpolate(i*11+5); d=Vector((p.x-q.centroid.x,p.y-q.centroid.y)); e=c.interpolate(i*11+5.2); t=Vector((e.x-p.x,e.y-p.y)).normalized(); nn=Vector((t.y,-t.x)); nn=nn if nn.dot(d)>0 else -nn; l=lamp('AREA',p.x+nn.x*.8,p.y+nn.y*.8,2.6,120,(1,.86,.68),5,1.6,rot=(0,0,0)); l.rotation_euler=Vector((nn.x,nn.y,-.55)).to_track_quat('-Z','Y').to_euler()
-    b=R.bounds; json.dump(dict(trees=T,cars=CR,lamps=LMP,region=[[round(a,2) for a in p] for p in R.exterior.coords],O=[*O],FA=FA,pitch=LW(115,0),view=dict(plaza=LW(43.3,-15.5))),open(ROOT+'/data/site.json','w'))
+    b=R.bounds; json.dump(dict(trees=T,cars=CR,hedges=HG,flw=[[round(q,2) for q in f] for f in FLW],lamps=LMP,region=[[round(a,2) for a in p] for p in R.exterior.coords],O=[*O],FA=FA,pitch=LW(115,0),bounds=[round(q,3) for q in R.bounds],view=dict(plaza=LW(43.3,-15.5))),open(ROOT+'/data/site.json','w'))
     import bmesh
     for o in OBJ:
         mn=o.data.materials[0].name.split('.')[0] if o.data.materials else ''
@@ -244,4 +300,4 @@ def SITE():
             if u<0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
             bm.to_mesh(o.data); bm.free()
     return dict(cams=[((*LW(-10,-15.5),7),(*LW(50,-15.5),3),20),((*LW(150,-60),60),(*LW(60,0),5),24)],rooms=[],H=6,planar=[b[0],b[1],b[2],b[3]])
-SC.update({'SEC':SEC,'END':END,'GND':GND,'GEND':GEND,'ROOF':ROOF,'CAR':CAR,'SITE':SITE}) if 'SC' in globals() else None
+SC.update({'SEC':SEC,'END':END,'GND':GND,'GEND':GEND,'ROOF':ROOF,'SITE':SITE}) if 'SC' in globals() else None

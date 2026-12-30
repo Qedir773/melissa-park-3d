@@ -1,6 +1,6 @@
 # npz -> qruplar (material, tavan, hissə, otaq) -> qablaşdırma üçün xam bufer + lightmap webp. İstifadə: pack.py <bake> <raw> <web/public/m> [səhnələr]
 import sys,json,os,re,numpy as np; from PIL import Image
-B,RAW,OUT=sys.argv[1:4]; KS=sys.argv[4:] or 'A B C S E F X SEC END GND GEND ROOF CAR SITE'.split()
+B,RAW,OUT=sys.argv[1:4]; KS=sys.argv[4:] or 'A B C S E F X SEC END GND GEND ROOF SITE'.split()
 RT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M=json.load(open(RT+'/web/public/materials.json')); PH=os.environ['PH']; os.makedirs(RAW,exist_ok=True); os.makedirs(OUT,exist_ok=True)
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4)
 PHM={}

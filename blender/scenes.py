@@ -238,7 +238,8 @@ def Foy():
     for a,b in((7.35,10.7),(12.75,16.05)): q=quad([(a,-.16,0),(b,-.16,0),(b,-.16,3.3),(a,-.16,3.3)],'glass',lm='N'); q['glass']=1; COL.append([a,-.2,b,-.12])
     q=quad([(10.75,-.16,2.4),(12.7,-.16,2.4),(12.7,-.16,3.3),(10.75,-.16,3.3)],'glass',lm='N'); q['glass']=1
     W(x0-.1,0,x0,8.2,m='wall'); W(x0,8.2,10.2,8.3); W(10.1,8.3,10.2,14.58); W(x1,0,x1+.1,14.58,ops=[(y-.5,y+.5,0,2.15) for y in LY]); 
-    for d0,d1,m in((0,.2,'wall'),(.2,.35,'facade')): wall(10.1,14.58+d0,x1+.1,14.58+d1,m=m,z1=HF,ops=[(11.2,15.5,.45,3.2)])
+    wall(10.1,14.58,10.63,14.63,m='wall',z1=HF)   # qonşu vitrinin qarşısına çıxmasın
+    for d0,d1,m in((0,.2,'wall'),(.2,.35,'facade')): wall(10.63,14.58+d0,x1+.1,14.58+d1,m=m,z1=HF,ops=[(11.2,15.5,.45,3.2)])
     window('x',14.755,11.2,15.5,.45,3.2,.35,1,5,trans=.7); WINS.append(['x',-.17,7.35,16.05,.05,3.25,-1])
     floor(x0,0,x1,8.2,'marble_floor'); floor(10.2,8.2,x1,14.58,'marble_floor'); ceil(x0,0,x1,8.2,HF); ceil(10.2,8.2,x1,14.58,HF); floor(7.3,-.35,16.1,0,'marble_black',.001)
     for y in LY: floor(LX,y-.5,LX+.12,y+.5,'steel',.001)

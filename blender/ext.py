@@ -1,4 +1,4 @@
-# Fasad modulları (28.87 m seksiya): SEC mərtəbə qabığı, END yan divar, GND birinci mərtəbə, ROOF dam, CAR avtomobil
+# Fasad modulları (28.87 m seksiya): SEC mərtəbə qabığı, END yan divar, GND birinci mərtəbə, ROOF dam
 from furn import *
 SL=28.87; FH=3.0
 XW={}   # modul -> pəncərə siyahısı [x0,y,z0,w,h,çöl(±1),sütun,friz]
@@ -90,27 +90,3 @@ def ROOF():
     for i,(x,y) in enumerate(((25,5),(26.4,5),(25,7),(2.5,6),(2.5,8))): box(x-.45,y-.35,.15,x+.45,y+.35,1.0,'ext_rail')
     cyl(9,9,.03,1.9,.9,'ext_rail',20); lamp('POINT',18,4.5,2.8,30,size=.2)
     return dict(cams=[((-12,-24,14),(14,5,0),28)],rooms=[],H=4,stack=[(SL,0,0),(-SL,0,0)])
-def CAR():
-    def L_(t,P): 
-        for (a,va),(b,vb) in zip(P,P[1:]):
-            if t<=b: k=(t-a)/(b-a); k=k*k*(3-2*k); return va+(vb-va)*k
-        return P[-1][1]
-    sg=lambda v,p:math.copysign(abs(v)**p,v)
-    TP=[(-2.25,.62),(-2.2,.78),(-2.0,.93),(-1.4,.99),(-.6,.97),(.7,.95),(1.5,.88),(2.05,.74),(2.25,.56)]; BP=[(-2.25,.42),(-2.0,.27),(2.0,.25),(2.25,.38)]; WP=[(-2.25,.62),(-2.1,.80),(-1.6,.885),(0,.905),(1.5,.89),(2.05,.79),(2.25,.58)]
-    def body(u,v): s=-2.25+4.5*u; a=pi*v; w=L_(s,WP); zb,zt=L_(s,BP),L_(s,TP); return(s,w*sg(math.cos(a),.33),zb+(zt-zb)*abs(math.sin(a))**.36)
-    fl=lambda f:(lambda u,v:f(u,1-v)); grid(31,17,fl(body),'car_paint',sm=50)
-    RP=[(-1.95,.93),(-1.35,1.36),(-.7,1.455),(0,1.46),(.55,1.38),(1.22,.90)]
-    def cab(u,v,off=0): s=-1.95+3.17*u; a=pi*v; zt=L_(s,RP)+off; zb=.86; h=abs(math.sin(a))**.42; w=(.84-.20*h*min(1,(zt-zb)/.55)); return(s,(w+off)*sg(math.cos(a),.42),zb+(zt-zb)*h)
-    grid(27,17,fl(cab),'car_glass',sm=60); 
-    def roof(u,v): return cab(.235+.44*u,.27+.46*v,.012)
-    grid(9,9,fl(roof),'car_paint',sm=60)
-    for s in(-1,1):
-        for u0,u1 in((.0,.03),(.40,.425)): 
-            grid(3,7,lambda u,v,u0=u0,u1=u1,s=s:cab(.17+.0*u+(u0 if u<.5 else u1)+(.0 if u0 else 0),(.27-.24*v) if s>0 else 1-(.03+.24*v),.01),'car_paint',sm=60)
-        for x in(-1.38,1.36):
-            y=s*.80; o=lathe([(0,.0),(.17,.0),(.19,.02),(.215,.02),(.22,.035),(.31,.035),(.325,.02),(.325,-.18),(0,-.18)],0,0,0,'rubber',24); 
-            for p in o.data.polygons: p.material_index=0
-            o.data.transform(Matrix.Translation((x,s*.905-.02*s,.325))@Matrix.Rotation(-s*pi/2,4,'X')); q=lathe([(0,.038),(.05,.036),(.06,.028),(.19,.026),(.205,.036),(.21,.03)],0,0,0,'steel',24); q.data.transform(Matrix.Translation((x,s*.905-.02*s,.325))@Matrix.Rotation(-s*pi/2,4,'X'))
-        box(2.03,s*.42,.62,2.215,s*.74,.72,'car_head',.02); box(-2.23,s*.44,.70,-2.1,s*.78,.83,'car_tail',.02); box(.62,s*.88,.92,.82,s*1.02,1.04,'car_paint',.03)
-    box(2.1,-.36,.38,2.245,.36,.55,'black_metal',.02); box(-2.262,-.26,.55,-2.2,.26,.66,'plastic_white'); box(2.2,-.26,.33,2.262,.26,.40,'plastic_white')
-    ctxo([floor(-4,-3,4,3,'ext_floor')]); return dict(cams=[((4.6,-3.6,1.5),(0,0,.6),32)],rooms=[],H=2)

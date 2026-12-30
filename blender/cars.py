@@ -107,7 +107,10 @@ def extra(k,P,N,C):
         W,H={'UNIZ':(1.89,1.68),'SONG':(1.89,1.67)}[k]; r=P.reshape(-1,3); side=np.abs(r[(r[:,2]>.55)&(r[:,2]<.8)][:,1]).max(); q=np.array([1,W/2/side,H/(r[:,2].max())]); P=P*q; N=N/q; N/=np.linalg.norm(N,axis=2,keepdims=True)
         x=P.mean(1); bd=(C[:,4]>.3)&(((x[:,0]>1.75)&(x[:,2]<1.0))|((x[:,0]<-1.6)&(x[:,2]>.6)&(x[:,2]<1.20)&(np.abs(x[:,1])<.86))); P,N,C,U=P[~bd],N[~bd],C[~bd],U[~bd]  # köhnə loqo və xrom
         c=P.mean(1); G=np.array(arr('gloss')); pa=C[:,5]>.5; front=(c[:,0]>1.25)&(c[:,2]>.66)&(c[:,2]<1.12)&(np.abs(c[:,1])>.45); rear=(c[:,0]<-1.55)&(c[:,2]>.72)&(c[:,2]<1.175)&(np.abs(c[:,1])>.38); wh=c[:,2]>.75
-        C[front&~pa&wh]=arr('paint'); C[rear&~pa]=arr('paint')  # köhnə faraların yan hissəsi
+        ty=(np.abs(C[:,0]-K['tyre'][0][0])<1e-4)&(np.abs(C[:,3]-K['tyre'][1])<1e-4); arch=np.zeros(len(P),bool)   # təkər taxçasının qara haşiyəsi boyanmasın
+        for sx in(1,-1):
+            q=P[ty&(c[:,0]*sx>0)].reshape(-1,3); xc=(q[:,0].min()+q[:,0].max())/2; zc=(q[:,2].min()+q[:,2].max())/2; R_=np.ptp(q[:,2])/2; arch|=(np.hypot(c[:,0]-xc,c[:,2]-zc)<R_+.20)&(np.abs(c[:,1])>.62); print('  teker',round(xc,2),round(zc,2),round(R_,2))
+        C[front&~pa&wh&~arch]=arr('paint'); C[rear&~pa&~arch]=arr('paint')  # köhnə faraların yan hissəsi
         A=cs.shell(P,1,k); B=cs.shell(P,-1,k); ud=cs.under(P,A[3])|cs.under(P,B[3]); P,N,C,U=P[~ud],N[~ud],C[~ud],U[~ud]; add=[A[:3],B[:3]]
         if k=='UNIZ': # "üzən dam": arxa dirək qara
             pn,pd=(.16,0,1),.945; qn,qd=(-1,0,.55),1.73

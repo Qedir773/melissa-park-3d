@@ -123,9 +123,18 @@ def shell(P,sg,k,r=.30,off=.009):
         g=np.nonzero(~bad[:int((.6-zs[0])/st),j])[0]
         if len(g): i=g[0]+1; H[lo-6:i,j]=H[i,j]-.30*st*(i-np.arange(lo-6,i))
     n=int(r/st)|1; C=nd.grey_closing(H,size=(n,n),mode='nearest'); C=np.maximum(C,H); C=nd.gaussian_filter(C,(1.6,2.2),mode='nearest'); C=(C+C[:,::-1])/2; gy=np.gradient(C,st,axis=1); gz=np.gradient(C,st,axis=0); nx=1/np.sqrt(1+gy**2+gz**2); ok=(nx>.30)&(C>far-.55)&(C-H<np.where(np.abs(Y)<.70,.6,np.where(np.abs(Y)<.80,.15,.035)))&(Z<1.10)&(Z>.213)&(np.abs(Y)<.985)
-    lab,_=nd.label(ok); ok=lab==lab[int((.6-.1)/st),len(ys)//2]; ok=nd.binary_fill_holes(nd.binary_opening(ok,iterations=2)); ok=nd.gaussian_filter(ok.astype(float),2.8)>.5; ed=nd.distance_transform_edt(ok)*st; b_=np.clip(ed/.05,0,1); X=C+off*b_-.004*np.clip(1-ed/.03,0,1); M=nd.maximum_filter(H,5); X=np.where(ed>.03,nd.gaussian_filter(np.maximum(X,M+.007*b_),1.),X); X=np.where(ed>.03,np.maximum(X,nd.maximum_filter(H,3)+.004),X); G=nd.gaussian_filter(X,2.8); gy=np.gradient(G,st,axis=1); gz=np.gradient(G,st,axis=0); nx=1/np.sqrt(1+gy**2+gz**2)
+    lab,_=nd.label(ok); ok=lab==lab[int((.6-.1)/st),len(ys)//2]; ok=nd.binary_fill_holes(nd.binary_opening(ok,iterations=2)); Fs=nd.gaussian_filter(ok.astype(float),2.8)-.5; ok=Fs>0; ed=nd.distance_transform_edt(ok)*st; b_=np.clip(ed/.05,0,1); X=C+off*b_-.004*np.clip(1-ed/.03,0,1); M=nd.maximum_filter(H,5); X=np.where(ed>.03,nd.gaussian_filter(np.maximum(X,M+.007*b_),1.),X); X=np.where(ed>.03,np.maximum(X,nd.maximum_filter(H,3)+.004),X); G=nd.gaussian_filter(X,2.8); gy=np.gradient(G,st,axis=1); gz=np.gradient(G,st,axis=0); nx=1/np.sqrt(1+gy**2+gz**2)
     N=np.stack([nx*sg,-gy*nx,-gz*nx],-1); V=np.stack([X*sg,Y,Z],-1); u=(Y*sg/WY+.5); v=(Z-Z0)/WZ; tx,ty=TILE[k][0 if sg>0 else 1]; UV=np.stack([(tx+u*TW)/AW,1-(ty+(1-v)*TH)/AH],-1)
-    a=ok[:-1,:-1]&ok[1:,:-1]&ok[:-1,1:]&ok[1:,1:]; i,j=np.nonzero(a); q=lambda M:np.concatenate([np.stack([M[i,j],M[i,j+1],M[i+1,j+1]],1),np.stack([M[i,j],M[i+1,j+1],M[i+1,j]],1)]); return q(V),q(N),q(UV),(X*sg,ed>.035,ys[0],zs[0],st,sg)
+    a=ok[:-1,:-1]|ok[1:,:-1]|ok[:-1,1:]|ok[1:,1:]; i,j=np.nonzero(a); q=lambda M:np.concatenate([np.stack([M[i,j],M[i,j+1],M[i+1,j+1]],1),np.stack([M[i,j],M[i+1,j+1],M[i+1,j]],1)])
+    A=np.concatenate([q(V),q(N),q(UV)],-1); f=q(Fs); full=(f>0).all(1); out=[A[full]]
+    for t in np.nonzero(~full&(f>0).any(1))[0]:   # sərhəd üçbucaqları F=0 xətti üzrə hamar kəsilir
+        r=[]
+        for e in range(3):
+            b=(e+1)%3
+            if f[t,e]>0: r.append(A[t,e])
+            if (f[t,e]>0)!=(f[t,b]>0): k_=f[t,e]/(f[t,e]-f[t,b]); r.append(A[t,e]+(A[t,b]-A[t,e])*k_)
+        for e in range(1,len(r)-1): out.append(np.stack([r[0],r[e],r[e+1]])[None])
+    A=np.concatenate(out); return A[...,:3],A[...,3:6],A[...,6:8],(X*sg,ed>.035,ys[0],zs[0],st,sg)
 def under(P,g): # qabığın düz altında qalan köhnə üzlər
     X,ok,y0,z0,st,sg=g
     if P.ndim==3: return under(P[:,0],g)&under(P[:,1],g)&under(P[:,2],g)

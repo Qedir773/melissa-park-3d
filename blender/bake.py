@@ -26,7 +26,6 @@ for i,o in enumerate(OBJ):
     if o.get('ctx'): continue
     if n in('glass','cut','glass_bal','glass_sh') or o.get('base'): c='N'
     elif info.get('planar'): c='L' if o.get('plan') else 'P'
-    elif k=='CAR': c='P'
     elif o.get('ph') or o.name.split('.')[0] in('cush','cloth','curt','g','tube'): c='P'
     else: c='L' if dims(o).max()>.22 else 'P'
     cls[c].append(o)
