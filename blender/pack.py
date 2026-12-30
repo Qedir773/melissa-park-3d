@@ -239,6 +239,11 @@ for k in KS:
                 w=(slice(int(y0),int(np.ceil(y1))),slice(int(x0),int(np.ceil(x1)))); o_=ou[w]
                 if o_.any() and ((~o_)&~np.isnan(PN[0][w][...,0])).sum()>6: e[w][o_]=0; no_+=1
         dk=e<(.022 if k in 'ABCSEFX' else .008); dk=binary_opening(dk,np.ones((3,3))); msk=dk|binary_dilation(dk,iterations=1); msk=grow(msk,e) if k in 'ABCSEFX' else msk;  DD=dead(dl,e,e.shape[0],J['mats']['L'].index('steel') if k in 'FX' and 'steel' in J['mats']['L'] else -1) if k in 'ABCSEFX' else []; PN=texmap(dl,e.shape[0]) if k in 'ABCSEF' else None
+        if k=='SITE':   # binanın altındakı qaranlıq piksellər divar dibinə sızmasın
+            from PIL import ImageDraw
+            H=e.shape[0]; L_=dl['lm']; kx,ky=(np.linalg.lstsq(np.c_[dl['pos'][:,c],np.ones(len(L_))],L_[:,c],rcond=None)[0] for c in(0,1)); im=Image.new('1',(H,H)); dr=ImageDraw.Draw(im)
+            for b in json.load(open(f'{OUT}/../world.json'))['blocks']: dr.polygon([((x*kx[0]+kx[1])*H,(1-(y*ky[0]+ky[1]))*H) for x,y in b['pts']],fill=1)
+            ic=np.asarray(im); m_=ic&(e<.12); msk=msk|(grow(m_|(dk&ic),e)&ic); msk|=binary_dilation(msk&ic)&ic; print('SITE bina alti',int(ic.sum()),int((msk&ic).sum()))
         if PN and k in 'ABCS':
             LMS={m:np.load(f'{B}/{k}_{m}.npy').astype(np.float32) for m in('sky','lamp','sun') if os.path.exists(f'{B}/{k}_{m}.npy')}; print(k,'otaqdan kenar ada',no_,'cevrilen plintus/karniz',trims(GD['P'],J['mats']['P'],RM,*PN,LMS))
         if k=='B': g_=GD['L']['pos']; g_[(g_[:,0]<.001)&(np.abs(g_[:,1]-6.45)<.002),1]=6.53   # divar ucu qonşu C dəhlizinə 3 sm girirdi
