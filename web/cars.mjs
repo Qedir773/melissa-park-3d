@@ -1,0 +1,14 @@
+// Avtomobil modelləri: xam (.v/.i) -> iki səviyyəli sadələşdirmə -> meshopt -> public/m/CARS.json
+import fs from 'fs'; import {MeshoptEncoder as E,MeshoptSimplifier as S} from 'meshoptimizer';
+await E.ready; await S.ready; S.useExperimentalFeatures=true; const [,,RAW,OUT,...KS]=process.argv; const F=16,ST=24;
+const T0={X5M:17000,GLB:17000,ECL:16000,M8:14000,GCL:11500,UNIZ:17000,SONG:17000},T1=4200;
+const pad=b=>{const r=(4-b.length%4)%4; return r?Buffer.concat([b,Buffer.alloc(r)]):b}; const parts=[]; let off=0; const put=b=>{b=pad(b); parts.push(b); const o=off; off+=b.length; return o}; const cars=[]; let sum=[0,0];
+for(const k of KS){ if(!fs.existsSync(`${RAW}/${k}.json`)) continue; const J=JSON.parse(fs.readFileSync(`${RAW}/${k}.json`)); const vb=fs.readFileSync(`${RAW}/${k}.v`),ib=fs.readFileSync(`${RAW}/${k}.i`); const V=new Float32Array(vb.buffer.slice(vb.byteOffset,vb.byteOffset+vb.length)),I=new Uint32Array(ib.buffer.slice(ib.byteOffset,ib.byteOffset+ib.length)); const n=J.nv,P=new Float32Array(n*3),A=new Float32Array(n*8);
+  for(let i=0;i<n;i++){ for(let c=0;c<3;c++) P[i*3+c]=V[i*F+c]; for(let c=0;c<3;c++) A[i*8+c]=V[i*F+3+c]; for(let c=0;c<3;c++) A[i*8+3+c]=Math.sqrt(V[i*F+6+c]); A[i*8+6]=V[i*F+11]; A[i*8+7]=V[i*F+13] }
+  const W=[.35,.35,.35,.5,.5,.5,1,.1],lod=(tgt,err,w,fl)=>{ const [r,e]=S.simplifyWithAttributes(I,P,3,A,8,w,null,Math.min(I.length,Math.floor(tgt)*3),err,fl); return [r,e] };
+  const enc=ix=>{ let i=new Uint32Array(ix); const [rm,un]=E.reorderMesh(i,true,true); const o=new Uint8Array(un*ST),d=new DataView(o.buffer); const q=(v,a,b)=>Math.max(0,Math.min(65535,Math.round((v-a)/(b-a)*65535))),u8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
+    for(let a=0;a<n;a++){ const b=rm[a]; if(b===0xffffffff) continue; const s=a*F,p=b*ST; for(let c=0;c<3;c++) d.setUint16(p+c*2,q(V[s+c],J.lo[c],J.hi[c]),true); for(let c=0;c<3;c++) d.setInt8(p+8+c,Math.round(Math.max(-1,Math.min(1,V[s+3+c]))*127)); for(let c=0;c<3;c++) o[p+12+c]=u8(Math.sqrt(V[s+6+c])); o[p+15]=u8(V[s+11]); o[p+16]=u8(V[s+9]); o[p+17]=u8(V[s+10]); o[p+18]=u8(V[s+13]); o[p+19]=V[s+12]*100; d.setUint16(p+20,q(V[s+14],0,1),true); d.setUint16(p+22,q(V[s+15],0,1),true) }
+    const v=Buffer.from(E.encodeVertexBuffer(o,un,ST)),ii=Buffer.from(E.encodeIndexBuffer(new Uint8Array(i.buffer),i.length,4)); return {nv:un,ni:i.length,vo:put(v),vl:v.length,io:put(ii),il:ii.length} };
+  const [a,e0]=lod(T0[k]||14000,.02,W,['Prune','Permissive']); const [b,e1]=lod(T1,.2,W.map((w,i)=>i<3?.08:w*.5),['Prune','Permissive']);
+  sum[0]+=a.length/3; sum[1]+=b.length/3; console.log(k,I.length/3,'->',a.length/3,e0.toFixed(4),'|',b.length/3,e1.toFixed(4)); cars.push({k,lo:J.lo,hi:J.hi,l:[enc(a),enc(b)]}); }
+const h=JSON.stringify({atlas:1,cars}); fs.writeFileSync(OUT,`{"h":${h},\n"b":"${Buffer.concat(parts).toString('base64')}"}`); console.log('CEM',sum,'KB',fs.statSync(OUT).size>>10);
