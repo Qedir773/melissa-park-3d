@@ -162,7 +162,7 @@ bash build.sh
 - Qiymətlər və satış statusları verilməyib, "Sorğu ilə" yazılır.
 - Layihənin öz kodu üçün lisenziya seçilməyib. "Melissa Park" adı sahibinə məxsusdur, kommersiya istifadəsindən əvvəl şirkətdən razılıq alın.
 - Maşın modelləri CC BY 4.0 ilədir: müəlliflərin adını (ayarlar pəncərəsində və aşağıda) silməyin.
-- Blokların sayı və ya forması dəyişsə, ekrandakı rəqəmlər (`8`, `16–20`) də dəyişməlidir: `web/src/main.js`.
+- Blokların sayı və ya forması dəyişsə, ekrandakı rəqəmlər (`8`, `16–20`) də dəyişməlidir: `web/public/index.html`, `hero` bölməsi.
 
 ## Mənbələr
 - Mənzil planları və otaq sahələri: korter.az, ipoteka.az.
