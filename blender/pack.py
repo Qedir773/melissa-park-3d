@@ -276,6 +276,10 @@ for k in KS:
         for m in('sky','lamp'): mx[m]=float(max(1e-3,np.percentile(P['v_'+m],99.5)))
     H_=next((np.load(f'{B}/{k}_{m}.npy',mmap_mode='r').shape[0] for m in('sky',) if os.path.exists(f'{B}/{k}_{m}.npy')),64)
     rooms=J['info']['rooms']; G={}; bufs=[]
+    J['info'].setdefault('fx',[])
+    for v_ in src.values():   # işıq açarları: klavişdəki nazik zolaq (24 x 2 x 1 mm)
+        b_=v_['box']; d_=sorted(b_[i+3]-b_[i] for i in range(3))
+        if abs(d_[2]-.024)<.002 and d_[0]<.002 and d_[1]<.0045 and b_[2]>.8: J['info']['fx'].append(['sw',[round((b_[i]+b_[i+3])/2,3) for i in range(3)],[0,0,0],[0,0,0]])
     allp=np.concatenate([(GD.get(c) or np.load(f'{B}/{k}_{c}.npz'))['pos'] for c in J['mats']]); lo=allp.min(0)-.001; ext=(allp.max(0)-lo+.002)
     QA={c:np.round((np.asarray((GD.get(c) or np.load(f'{B}/{k}_{c}.npz'))['pos'])-lo)/ext*65535).astype(np.uint16) for c in J['mats']} if k in 'ABCSEFX' else {}; LN=lines(np.concatenate([QA[c] for c in QA if c!='N'])) if QA else None
     for c,mats in J['mats'].items():

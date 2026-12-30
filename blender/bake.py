@@ -4,7 +4,7 @@ from site_ import *; import lib,numpy as np
 from mathutils.bvhtree import BVHTree
 k=sys.argv[1]; RES=int(sys.argv[2]); SPP=int(sys.argv[3]); OUT=sys.argv[4]; os.makedirs(OUT,exist_ok=True)
 T0=time.time(); log=lambda *a:print('##',k,round(time.time()-T0,1),*a,flush=True)
-lib.reset(); info=SC[k](); HH=info.get('H',H); sc=bpy.context.scene; log('qurulus',len(OBJ))
+lib.reset(); info=SC[k](); info['fx']=lib.fxtake(); HH=info.get('H',H); sc=bpy.context.scene; log('qurulus',len(OBJ))
 # --- siniflər
 def dims(o): c=np.array([v.co for v in o.data.vertices]); return c.max(0)-c.min(0)
 cls={'L':[],'P':[],'N':[]}
@@ -60,7 +60,7 @@ def join(objs,name):
     bpy.ops.object.select_all(action='DESELECT'); 
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active=objs[0]; bpy.ops.object.join(); j=objs[0]; j.name=name; return j
-SRC={o['id']:dict(ceil=int(o.get('ceil',0)),part=o.get('part',''),mir=o.data.materials[0].name=='mirror',box=[*np.array([v.co for v in o.data.vertices]).min(0).tolist(),*np.array([v.co for v in o.data.vertices]).max(0).tolist()]) for o in OBJ if not o.get('ctx')}
+SRC={o['id']:dict(ceil=int(o.get('ceil',0)),part=o.get('part',''),mir=o.data.materials[0].name=='mirror',box=[*np.array([v.co for v in o.data.vertices]).min(0).tolist(),*np.array([v.co for v in o.data.vertices]).max(0).tolist()]) for o in OBJ if not o.get('ctx') and len(o.data.vertices)}
 CTXO=[o for o in OBJ if o.get('ctx')]
 LO=join(cls['L'],'LMAP') if cls['L'] else None; PO=join(cls['P'],'VLIT') if cls['P'] else None; NO=join(cls['N'],'NONE') if cls['N'] else None
 log('birlesdi L',len(LO.data.polygons) if LO else 0,'P',len(PO.data.polygons) if PO else 0)

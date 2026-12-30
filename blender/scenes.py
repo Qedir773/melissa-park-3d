@@ -1,11 +1,14 @@
 # F blokun məkanları: A=96.6 m², B=77.8 m², C=49.7 m², S=30 m² smart, E=mərtəbə holu, F=foye, X=lift kabinəsi
-from bath import *
+from decor import *
 import lib
 N_,E_,S_,W_=0,-pi/2,pi,pi/2   # arxası şimal/şərq/cənub/qərbə
 WZ=(.32,2.5)
 def ext(ax,c,a,b,out,ops=(),fm='facade',z1=None):
     for d0,d1,m in((0,.2,'wall'),(.2,.35,fm)):
         p,q=sorted((c+out*d0,c+out*d1)); (wall(a,p,b,q,m=m,ops=ops,z1=z1) if ax=='x' else wall(p,a,q,b,m=m,ops=ops,z1=z1))
+    p,q=sorted((c+out*.01,c+out*.35)); box(*((a,p,-.2,b,q,.0) if ax=='x' else (p,a,-.2,q,b,.0)),fm,0,skip='Z')
+    for o in ops:   # eyvan qapısının astanası
+        if o[2]<.1: p,q=sorted((c+out*.0,c+out*.352)); box(*((o[0],p,-.03,o[1],q,.006) if ax=='x' else (p,o[0],-.03,q,o[1],.006)),'sill',.002)
 def win(ax,c,a,b,out,cols=3,curt=True,seed=1,full=False,cm='curtain'):
     window(ax,c+out*.175,a,b,WZ[0],WZ[1],.35,out,cols,trans=.55)
     if curt:
@@ -68,7 +71,7 @@ def A():
     door('x',5.785,1.83,2.71,.07,1,side=-1); door('x',5.785,3.1,3.97,.07,0,side=-1); door('x',8.72,1.83,2.7,.14,1,side=1); door('x',8.72,3.1,4.0,.14,0,side=1,open_=1.5); door('y',4.16,6.33,7.06,.1,0,side=-1,open_=1.5); door('y',4.16,8.94,9.67,.1,1,side=-1,open_=1.5)
     door('y',-1.92,6.93,7.93,.1,leaf=False); leaf('y',-1.97,6.93,7.93,1)
     # pəncərələr
-    win('x',0,3.59,5.57,-1,seed=3); balcdoor('x',0,1.74,2.64,.72,1.72,-1); win('x',14.58,3.5,5.2,1,seed=7); win('x',16.1,.58,2.34,1,seed=11); balcony(-.1,3.1,0,-1)
+    win('x',0,3.59,5.57,-1,seed=3); balcdoor('x',0,1.74,2.64,.72,1.72,-1); win('x',14.58,3.5,5.2,1,seed=7); win('x',16.1,.58,2.34,1,seed=11); balcony(-.1,3.1,0,-1); dryer().put(x=2.30,y=-1.22,z=-.02); ph('potted_plant_02',.28,-1.52,-.02,1,s=.9,tris=2200); slippers(1.95,-.62,.2)
     for a in(('y',2.96,0,5.75,1),('y',6.0,0,5.75,-1)): paper(*a,'wallp2',z1=H-.11)
     paper('y',0,8.79,16.1,1,'wallp3'); paper('y',2.87,8.79,16.1,-1,'wallp4'); paper('y',6.0,10.24,14.58,-1,'wallp1'); paper('y',2.87,0,5.75,-1,'wallp2')
     cornice(2.96,0,6,5.75,z=H-.11); cornice(0,0,2.87,5.75); cornice(0,8.79,2.87,16.1); cornice(-.2,5.82,4.11,8.65,gaps=[('W',6.58,8.04)]); cornice(2.95,10.24,6,14.58,gaps=[('S',2.95,4.11)],flat='W0'); cornice(2.95,8.79,4.11,10.24,gaps=[('N',2.95,4.11)],flat='W1E1')
@@ -76,11 +79,12 @@ def A():
     # plintus
     skirt(2.96,0,6,5.75,[('N',3.03,4.04)]); skirt(.62,0,2.87,5.75,[('S',.6,2.7),('N',1.76,2.78)]); skirt(-.2,5.82,4.11,8.65,[('S',1.76,2.78),('S',3.03,4.04),('S',-.2,1.26),('N',-.2,1.26),('N',1.76,2.77),('N',3.03,4.07),('E',6.26,7.13),('E',8.6,8.7),('W',5.8,8.7)]); skirt(-1.87,6.58,-.2,8.04,[('E',6.5,8.1),('W',6.86,8.0)]); skirt(0,8.79,2.87,16.1,[('S',1.76,2.77),('S',0,1.5)]); skirt(2.95,10.24,6,14.58,[('S',2.95,6)])
     # mətbəx (planda: qərb divarı)
-    kitchen(5.6,top='granite',sink=2.0,hob=-.85,fridge=(-2.8,-2.2),wm=1.0,up=(-2.2,2.8),low='oak',items=((2,-1.0,.13),(1,-.12),(0,.42),(3,.88),(4,1.42))).put(x=.305,y=2.87,rz=W_); LAMPS[-1].location=(.06,3.2,1.43); LAMPS[-1].rotation_euler=(0,0,pi/2); blk(0,.05,.64,5.7)
+    kitchen(5.6,top='granite',sink=2.0,hob=-.85,fridge=(-2.8,-2.2),wm=1.0,up=(-2.2,2.8),low='oak',items=((2,-1.0,.13),(1,-.12),(0,.42),(3,.88),(4,1.42))).put(x=.305,y=2.87,rz=W_); LAMPS[-1].location=(.06,3.2,1.43); LAMPS[-1].rotation_euler=(0,0,pi/2); blk(0,.05,.64,5.7); rack().put(x=.30,y=5.41,z=.90,rz=W_); oventowel().put(x=.636,y=2.33,z=.735,rz=W_)
     dset(2.40,2.70,1.45,.8,pi/2,4,sides=(1,),top='oak'); pendant(2.35,2.7,1.62,24); fruit(2.4,2.5,.75); ph('potted_plant_04',2.45,3.05,.75,1,tris=2500)
     # qonaq otağı
     sofa(2.15,.95).put(x=5.49,y=1.93,rz=E_); blk(5.0,.85,6,3.0); rug(1.9,2.7).put(x=4.4,y=1.9); coffee(1.15,.6).put(x=4.28,y=1.9,rz=pi/2); blk(3.98,1.32,4.58,2.48); books(4.25,2.15,.36,1.4,3,4); deco_table(4.33,1.62,.36,'ceramic_vase_01')
     tvunit(2.2).put(x=3.17,y=2.0,rz=W_); blk(2.96,.9,3.39,3.1); dset(4.95,4.72,1.4,.75,0,6); pendant(4.95,4.72,1.62,26); ph('ceramic_vase_04',4.95,4.72,.75,tris=1500); plant(3.36,.42,1.5,3,rz=1)
+    remote(4.42,2.32,.36,.5); magazine(4.10,1.78,.36,1.35,'art4'); mug(4.12,2.28,.36,'ceramic',2.4); wclock().put(x=2.965,y=4.35,z=1.92,rz=W_)
     frame(1.2,.64,'art3').put(x=5.995,y=1.93,z=1.75,rz=E_); floorlamp().put(x=5.72,y=.42); lamp('POINT',5.72,.42,1.45,14,size=.1); ac().put(x=4.6,y=5.745,z=2.36)
     cove(2.96,0,6,5.75)
     for x,y in((3.15,1.0),(3.15,3.0),(5.8,1.0),(5.8,3.0),(3.15,5.0),(5.8,5.0)): downlight(x,y,6,H-.11)
@@ -88,6 +92,7 @@ def A():
     # hol
     wardrobe(1.45,2.62,.6,mir=True).put(x=.525,y=8.345,rz=N_); blk(-.2,8.04,1.25,8.65); wardrobe(1.45,2.62,.56,m='walnut').put(x=.525,y=6.105,rz=S_); blk(-.2,5.82,1.25,6.4)
     for x,y in((-1.1,7.27),(.5,7.27),(2.0,7.27),(3.4,7.27)): downlight(x,y,10)
+    hooks(4).put(x=-1.02,y=8.035); shoes(-1.35,7.90,0,'book2'); shoes(-.95,7.89,0,'cream',.86); umbrella(-.36,7.92); doormat().put(x=-1.42,y=7.40,rz=pi/2)
     frame(.5,.7,'art2').put(x=3.0-.05,y=0,z=0) if 0 else None; frame(.55,.55,'art4').put(x=4.105,y=8.0,z=1.6,rz=E_)
     # sanitar qovşaqlar
     for y0,y1,ty,tr,vy,vr,sh,gl,hd in((5.83,7.82,7.645,0,6.07,S_,(5.56,7.205,.86,1.21),'xy',0),(7.92,10.13,8.095,S_,9.89,N_,(5.6,9.395,.78,1.46),'x',1)):
@@ -95,7 +100,7 @@ def A():
     paperholder(.82).put(x=4.225,y=7.36,rz=W_); towelrail().put(x=5.985,y=6.22,rz=E_); towelrail(.46,t1='towel_w',t2='towel_g').put(x=4.225,y=8.46,rz=W_); bathmat(.7,.45).put(x=4.86,y=6.86,rz=pi/2); bathmat(.8,.46).put(x=4.93,y=9.32,rz=pi/2); pbin(5.30,6.02); pbin(5.05,8.10)
     ph('wicker_basket_01',5.70,6.12,.012,0,s=1.0,tris=2600); [xl([(0,0),(.045,0),(.047,.004),(.047,.24),(.045,.244),(0,.244)],5.60+i*.095,6.00,.075+.0*i,'towel_w' if i%2 else 'towel_g',20,'+y') for i in range(3)]
     # yataq otaqları
-    bedset(.02,12.77,W_,seed=2); wardrobe(1.7,2.62,.6).put(x=.86,y=9.1,rz=S_); blk(0,8.79,1.72,9.42); tvwall(1.25,1.1).put(x=2.86,y=12.77,rz=E_); frame(.95,.95,'art1').put(x=.012,y=12.77,z=1.75,rz=W_)
+    slippers(1.05,11.72,-1.5); bedset(.02,12.77,W_,seed=2); wardrobe(1.7,2.62,.6).put(x=.86,y=9.1,rz=S_); blk(0,8.79,1.72,9.42); tvwall(1.25,1.1).put(x=2.86,y=12.77,rz=E_); frame(.95,.95,'art1').put(x=.012,y=12.77,z=1.75,rz=W_)
     table(1.1,.55,top='walnut').put(x=.31,y=15.15,rz=pi/2); blk(0,14.6,.6,15.7); chair().put(x=.82,y=15.1,rz=-pi/2+.3); ph('desk_lamp_arm_01',.2,14.8,.75,.8,s=.62,tris=3000,ov='black_metal'); plant(2.45,15.6,1.35,3,rz=2); rug(1.6,2.4).put(x=1.75,y=12.77)
     for x,y in((1.4,9.9),(1.4,11.4),(1.4,14.2),(1.4,15.5)): downlight(x,y,8)
     bedset(5.98,12.6,E_,seed=5,throw='accent'); wardrobe(1.75,2.62,.6,mir=True).put(x=5.1,y=10.55,rz=S_); blk(4.2,10.24,6,10.86); tvwall(1.1,1.1).put(x=2.96,y=12.6,rz=W_); plant(3.32,14.15,1.2,1,rz=1); frame(1.2,.64,'art3').put(x=5.988,y=12.6,z=1.75,rz=E_)
@@ -114,24 +119,26 @@ def B():
     floor(4.25,7.12,4.37,7.9,'bath_floor_g'); floor(-.1,6.69,0,7.6,'marble_black'); floor(1.62,14.64,2.52,14.99,'sill')
     floor(4.37,6.14,6.58,8.37,'bath_floor_g'); paper('x',6.15,4.38,6.03,1,'kitkat',.05); ceil(4.37,6.14,6.58,8.37); tiles(4.37,6.14,6.58,8.37,'bath_grey',[('W',7.12,7.9)]); box(6.03,6.14,0,6.58,6.97,H-.001,'bath_grey',col=True)
     door('x',8.435,1.86,2.76,.13,1,side=1); door('x',8.435,3.1,4.0,.13,0,side=1); door('x',6.5,3.25,4.15,.1,0,side=-1,open_=1.5); door('y',4.31,7.12,7.9,.12,1,side=-1,open_=1.5); door('y',-.05,6.69,7.6,.1,leaf=False); leaf('y',-.1,6.69,7.6,1)
-    win('x',0,3.61,6.1,-1,seed=3); win('x',14.64,3.61,6.1,1,seed=5); balcdoor('x',14.64,1.62,2.52,.65,1.6,1); balcony(-.1,3.1,14.64,1)
+    win('x',0,3.61,6.1,-1,seed=3); win('x',14.64,3.61,6.1,1,seed=5); balcdoor('x',14.64,1.62,2.52,.65,1.6,1); balcony(-.1,3.1,14.64,1); dryer().put(x=.72,y=15.95,z=-.02); ph('potted_plant_02',2.72,16.2,-.02,1,s=.9,tris=2200); slippers(1.85,15.3,.2)
     for a in(('y',3.0,8.5,14.64,1),('y',6.58,8.5,14.64,-1)): paper(*a,'wallp2',z1=H-.11)
     paper('y',6.58,0,6.03,-1,'wallp1'); paper('y',3.19,0,6.03,1,'wallp4')
     cornice(3,8.5,6.58,14.64,z=H-.11); cornice(0,8.5,2.88,14.64); cornice(3.19,0,6.58,6.03,gaps=[('N',3.19,4.25)]); cornice(0,6.58,4.25,8.37,gaps=[('S',3.19,4.25)])
     lowrad().put(x=4.85,y=14.64); lowrad().put(x=4.85,y=0,rz=S_); radiator(9,.50,.12).put(x=1.14,y=14.64)
     skirt(3,8.5,6.58,14.64,[('S',3.03,4.07)]); skirt(.62,8.5,2.88,14.64,[('S',1.79,2.83),('N',.6,2.6),('W',8.5,14.64)]); skirt(0,6.55,4.25,8.37,[('N',1.79,2.83),('N',3.03,4.07),('N',0,1.42),('S',0,4.22),('E',7.05,7.97),('W',6.62,7.67)]); skirt(0,6.58,3.19,8.37,[('N',0,3.2),('E',6.5,8.4),('W',6.5,8.4)]); skirt(3.19,0,6.58,6.03,[('N',3.19,6.58)])
-    kitchen(6.0,sink=-2.0,hob=.35,fridge=(2.4,3.0),wm=-1.2,up=(-3.0,2.4),front='kitchen_white',low='oak_g',bs='kitkat',items=((2,.20,.13),(4,-.18),(1,1.25),(3,1.7),(0,-.55))).put(x=.305,y=11.55,rz=W_); LAMPS[-1].location=(.06,11.25,1.43); LAMPS[-1].rotation_euler=(0,0,pi/2); blk(0,8.5,.64,14.6)
+    kitchen(6.0,sink=-2.0,hob=.35,fridge=(2.4,3.0),wm=-1.2,up=(-3.0,2.4),front='kitchen_white',low='oak_g',bs='kitkat',items=((2,.20,.13),(4,-.18),(1,1.25),(3,1.7),(0,-.55))).put(x=.305,y=11.55,rz=W_); LAMPS[-1].location=(.06,11.25,1.43); LAMPS[-1].rotation_euler=(0,0,pi/2); blk(0,8.5,.64,14.6); rack().put(x=.30,y=8.92,z=.90,rz=W_); oventowel().put(x=.636,y=11.90,z=.735,rz=W_)
     dset(2.42,10.95,1.45,.8,pi/2,4,sides=(1,)); pendant(2.36,10.95,1.62,24); fruit(2.42,10.75,.75)
     sofa(2.2,.95,seed=4).put(x=6.08,y=12.6,rz=E_); blk(5.6,11.5,6.58,13.7); rug(2.0,2.8).put(x=4.85,y=12.6); coffee(1.15,.7).put(x=4.75,y=12.55,rz=pi/2); blk(4.4,11.97,5.1,13.12); books(4.72,12.8,.36,1.7,3,2); deco_table(4.8,12.3,.36,'ceramic_vase_02')
     tvunit(2.4,tv=1.55).put(x=3.21,y=12.55,rz=W_); blk(3,11.35,3.43,13.75); dset(4.92,9.95,1.5,.85,0,6,seed=3); pendant(4.6,9.95,1.62,18); pendant(5.25,9.95,1.62,18); ph('ceramic_vase_01',4.92,9.95,.75,tris=1500); plant(6.2,14.2,1.55,3,rz=3); plant(6.2,8.95,1.1,1)
+    remote(4.60,12.92,.36,.4); magazine(4.92,12.55,.36,1.5,'art1'); mug(4.55,12.18,.36,'ceramic',2.); wclock().put(x=3.005,y=10.10,z=1.92,rz=W_)
     frame(1.2,.64,'art3').put(x=6.572,y=12.6,z=1.75,rz=E_); floorlamp().put(x=6.3,y=11.2); lamp('POINT',6.3,11.2,1.45,14,size=.1); cove(3,8.5,6.58,14.64); ac().put(x=5.4,y=8.505,z=2.36,rz=S_)
     for x,y in((3.2,9.2),(3.2,11.4),(3.2,13.9),(6.4,9.2),(6.4,11.4),(6.4,13.9)): downlight(x,y,6,H-.11)
     for x,y in((1.5,9.4),(1.5,11.),(1.5,13.6)): downlight(x,y,10)
     wardrobe(1.38,2.62,.42,mir=True).put(x=.70,y=8.155); blk(0,7.95,1.39,8.37)
     for x,y in((.8,7.2),(2.3,7.2),(3.7,7.3)): downlight(x,y,10)
+    hooks(4).put(x=.72,y=6.585,rz=S_); shoes(.45,6.74,pi,'book2'); shoes(.86,6.75,pi,'cream',.86); doormat().put(x=.36,y=7.15,rz=pi/2); umbrella(1.17,6.70)
     frame(.55,.75,'art2').put(x=1.9,y=6.588,z=1.6,rz=S_); frame(.55,.75,'art1').put(x=2.6,y=6.588,z=1.6,rz=S_)
     toilet().put(x=6.405,y=7.6,rz=E_); towelrail().put(x=6.08,y=8.355); pbin(5.72,8.12); bathmat().put(x=5.2,y=7.34); vent(5.5,7.55); ph('wicker_basket_01',6.18,8.17,.012,0,s=.95,tris=2600); blk(5.9,7.3,6.58,7.9); vanity(.8).put(x=5.15,y=8.12,rz=N_); blk(4.75,7.88,5.55,8.37); shower(1.64,.84,'y').put(x=5.2,y=6.57,rz=S_); blk(4.37,6.14,6.03,6.99); downlight(5.2,7.5,17); downlight(5.2,6.6,12)
-    bedset(6.56,2.04,E_,seed=8,w=1.7); wardrobe(2.3,2.62,.6,mir=True,n=4).put(x=5.41,y=5.71); blk(4.25,5.4,6.58,6.03); tvwall(1.25,1.1).put(x=3.2,y=2.04,rz=W_); plant(3.5,.42,1.5,3); frame(.95,.95,'art4').put(x=6.568,y=2.04,z=1.75,rz=E_); rug(1.7,2.5).put(x=4.75,y=2.04)
+    slippers(5.45,3.12,1.6); bedset(6.56,2.04,E_,seed=8,w=1.7); wardrobe(2.3,2.62,.6,mir=True,n=4).put(x=5.41,y=5.71); blk(4.25,5.4,6.58,6.03); tvwall(1.25,1.1).put(x=3.2,y=2.04,rz=W_); plant(3.5,.42,1.5,3); frame(.95,.95,'art4').put(x=6.568,y=2.04,z=1.75,rz=E_); rug(1.7,2.5).put(x=4.75,y=2.04)
     ph('mid_century_lounge_chair',3.75,4.6,0,2.2,s=.8,tris=5000); blk(3.35,4.2,4.15,5.0)
     for x,y in((4.6,.9),(4.6,3.2),(4.6,4.8),(3.7,6.1)): downlight(x,y,8)
     ac().put(x=3.2,y=4.0,z=2.36,rz=W_); socket(4.245,6.9,1.05,'y',-1); socket(3.005,9.0,1.05,'y',1); socket(3.005,11.0,.3,'y',1,3); socket(6.575,14.3,.3,'y',-1,2); socket(6.575,.85,.62,'y',-1,2); socket(6.575,3.25,.62,'y',-1,2)
@@ -153,13 +160,13 @@ def C():
     cornice(0,1.72,2.88,5.68); cornice(1.7,5.77,4.48,7.98)
     lowrad().put(x=4.9,y=0,rz=S_); radiator(9,.50,.12).put(x=.66,y=1.72,rz=S_)
     skirt(3.1,0,6.7,5.68,[('N',3.28,4.32),('N',4.58,6.7)]); skirt(0,1.72,2.88,5.68,[('S',.2,2.15),('N',1.91,2.88),('N',0,1.5)]); skirt(1.7,5.77,4.48,7.98,[('S',1.91,2.92),('S',3.28,4.32),('W',5.91,6.85),('N',3.23,4.37),('N',1.7,2.7)])
-    kitchen(2.1,hob=.12,fridge=(-1.05,-.45),up=(-.45,1.05),low='oak',bs='kitkat',items=((2,-.03,.13),(4,-.28),(3,.62))).put(x=5.64,y=7.675); LAMPS[-1].location=(5.95,7.92,1.43); blk(4.58,7.34,6.7,7.98); kitchen(1.62,sink=.1,uppers=False,oven=False,wm=-.55,low='oak',bs='kitkat',items=((0,-.5),)).put(x=6.395,y=6.545,rz=E_); blk(6.06,5.73,6.7,7.4)
+    kitchen(2.1,hob=.12,fridge=(-1.05,-.45),up=(-.45,1.05),low='oak',bs='kitkat',items=((2,-.03,.13),(4,-.28),(3,.62))).put(x=5.64,y=7.675); LAMPS[-1].location=(5.95,7.92,1.43); blk(4.58,7.34,6.7,7.98); kitchen(1.62,sink=.1,uppers=False,oven=False,wm=-.55,low='oak',bs='kitkat',items=((0,-.5),)).put(x=6.395,y=6.545,rz=E_); blk(6.06,5.73,6.7,7.4); rack(.38,.29).put(x=6.41,y=5.95,z=.90,rz=E_)
     dset(5.45,4.2,1.45,.85,0,6,seed=1); pendant(5.1,4.2,1.62,18); pendant(5.8,4.2,1.62,18); deco_table(5.45,4.2,.75,'ceramic_vase_01')
-    sofa(2.15,.95,seed=9).put(x=6.2,y=2.05,rz=E_); blk(5.72,.95,6.7,3.15); rug(1.9,2.6).put(x=5.05,y=2.05); coffee(1.1,.65).put(x=5.0,y=2.05,rz=pi/2); blk(4.68,1.5,5.32,2.6); books(5.0,2.3,.36,1.3,3,6); deco_table(5.05,1.8,.36,'ceramic_vase_04')
+    remote(4.86,2.42,.36,.5); mug(4.84,1.70,.36,'ceramic',2.2); wclock(.14).put(x=3.105,y=1.02,z=1.95,rz=W_); sofa(2.15,.95,seed=9).put(x=6.2,y=2.05,rz=E_); blk(5.72,.95,6.7,3.15); rug(1.9,2.6).put(x=5.05,y=2.05); coffee(1.1,.65).put(x=5.0,y=2.05,rz=pi/2); blk(4.68,1.5,5.32,2.6); books(5.0,2.3,.36,1.3,3,6); deco_table(5.05,1.8,.36,'ceramic_vase_04')
     tvunit(2.2,tv=1.4).put(x=3.31,y=2.4,rz=W_); blk(3.1,1.3,3.53,3.5); plant(3.62,.5,1.5,3); frame(1.2,.64,'art3').put(x=6.692,y=2.05,z=1.75,rz=E_); floorlamp().put(x=6.42,y=.5); lamp('POINT',6.42,.5,1.45,14,size=.1); cove(3.1,0,6.7,5.68); ac().put(x=3.105,y=4.4,z=2.36,rz=W_)
     for x,y in((3.4,1),(3.4,3),(6.5,1),(6.5,3),(6.5,5.0)): downlight(x,y,6,H-.11)
     for x,y in((5.3,6.5),(3.9,6.7),(2.6,6.7)): downlight(x,y,9)
-    wardrobe(.96,2.62,.6,mir=True).put(x=2.2,y=7.675); blk(1.7,7.35,2.69,7.98); frame(.5,.68,'art2').put(x=4.475,y=6.6,z=1.6,rz=E_)
+    wardrobe(.96,2.62,.6,mir=True).put(x=2.2,y=7.675); blk(1.7,7.35,2.69,7.98); frame(.5,.68,'art2').put(x=4.475,y=6.6,z=1.6,rz=E_); hooks(3,.42,0).put(x=2.98,y=7.975); shoes(3.03,7.84,0,'book2'); doormat(.72,.42).put(x=3.8,y=7.70)
     toilet(hold=0).put(x=.175,y=6.68,rz=W_); paperholder(.82).put(x=1.585,y=6.96,rz=E_); towelring().put(x=.012,y=6.02,rz=W_); vent(.9,6.35); bathmat(.7,.42).put(x=1.0,y=6.86); pbin(1.42,5.93); blk(0,6.4,.6,6.95); vanity(.62,.42).put(x=.62,y=5.99,rz=S_); blk(.3,5.77,.95,6.22); shower(1.27,.86,'y').put(x=.955,y=7.54,rz=N_); blk(.3,7.1,1.6,7.98); downlight(.9,6.6,17); downlight(.95,7.5,12)
     bedset(.02,3.35,W_,seed=6,w=1.5); wardrobe(1.5,2.62,.58).put(x=.76,y=5.38); blk(0,5.07,1.52,5.68); tvwall(1.1,1.1).put(x=2.87,y=3.35,rz=E_); frame(.95,.95,'art4').put(x=.012,y=3.35,z=1.75,rz=W_)
     for x,y in((1.5,2.4),(1.5,4.4)): downlight(x,y,8)
@@ -177,7 +184,7 @@ def S():
     floor(0,0,W,4.4,'floor_wood',rot=True); floor(1.85,4.4,W,6.48,'floor_wood',rot=True); ceil(0,0,W,4.4); ceil(1.85,4.4,W,6.48); ceil(1.75,4.4,1.85,4.48); floor(0,4.48,1.75,6.48,'bath_floor_g'); paper('x',6.47,0.01,1.74,-1,'kitkat',.05); paper('y',0,0,4.4,1,'wallp1'); cornice(0,0,W,4.4,gaps=[('N',1.85,W)]); lowrad().put(x=2.4,y=0,rz=S_); ceil(0,4.48,1.75,6.48); tiles(0,4.48,1.75,6.48,'bath_grey',[('E',5.2,5.95)]); floor(1.75,5.2,1.85,5.95,'bath_floor_g'); floor(2.1,6.48,3,6.58,'marble_black')
     door('y',1.8,5.2,5.95,.1,0,side=1,open_=1.5); door('x',6.53,2.1,3,.1,leaf=False); leaf('x',6.58,2.1,3,-1); win('x',0,1.1,3.67,-1,seed=3); skirt(0,0,W,4.4,[('N',1.7,W)])
     kitchen(2.0,hob=.65,sink=-.55+.0,oven=True,low='oak',bs='kitkat',items=((2,.5,.13),(3,.10),(0,-.12))).put(x=W-.305,y=5.4,rz=E_); LAMPS[-1].location=(W-.06,5.4,1.43); LAMPS[-1].rotation_euler=(0,0,pi/2); blk(W-.64,4.4,W,6.48)
-    bedset(.02,1.75,W_,seed=4,w=1.5); wardrobe(1.5,2.62,.58).put(x=.8,y=4.1); blk(0,3.8,1.6,4.4); tvwall(1.1,1.1).put(x=W-.005,y=1.6,rz=E_); dset(W-.45,3.35,.8,.7,pi/2,2,ends=False,sides=(1,)); pendant(W-.5,3.35,1.62,18); frame(.95,.95,'art1').put(x=.012,y=1.75,z=1.75,rz=W_); plant(W-.4,.45,1.4,3)
+    bedset(.02,1.75,W_,seed=4,w=1.5); wardrobe(1.5,2.62,.58).put(x=.8,y=4.1); blk(0,3.8,1.6,4.4); tvwall(1.1,1.1).put(x=W-.005,y=1.6,rz=E_); dset(W-.45,3.35,.8,.7,pi/2,2,ends=False,sides=(1,)); pendant(W-.5,3.35,1.62,18); frame(.95,.95,'art1').put(x=.012,y=1.75,z=1.75,rz=W_); plant(W-.4,.45,1.4,3); wclock(.14).put(x=W-.004,y=3.95,z=1.95,rz=E_); hooks(3,.42,0).put(x=3.35,y=6.475); shoes(3.36,6.33,0,'book2'); doormat(.72,.42).put(x=2.55,y=6.20)
     toilet().put(x=.175,y=5.0,rz=W_); towelring().put(x=.80,y=4.492,rz=S_); vent(.9,4.95); bathmat(.7,.42).put(x=1.0,y=5.42); blk(0,4.7,.6,5.3); vanity(.6,.42).put(x=1.3,y=4.7,rz=S_); blk(1.0,4.48,1.6,4.92); shower(1.73,.8,'y').put(x=.875,y=6.07); blk(0,5.67,1.75,6.48)
     for x,y in((1.6,1),(3.2,1),(3.2,3),(1.9,3),(2.9,5.4)): downlight(x,y,8)
     downlight(.9,5.2,16); ac().put(x=W-.005,y=2.6,z=2.36,rz=E_)
@@ -190,8 +197,8 @@ def liftdoors(H0,z=2.15,f=.03):
         box(LX-.012,y+w+.2,1.0,LX,y+w+.29,1.3,'black_glass',.004); lathe([(0,0),(.018,0),(.016,.004),(0,.005)],0,0,0,'led',16,'N').data.transform(Matrix.Translation((LX-.013,y+w+.245,1.12))@Matrix.Rotation(-pi/2,4,'Y')); box(LX-.02,y-.13,z+.16,LX,y+.13,z+.26,'black_glass',.004)
 def leaf(ax,c,a,b,side,m='door_entry',rev=False):
     """giriş qapısının yarım qatı (hərəkətli); side: c-dən otağa tərəf"""
-    q=sorted((c,c+side*.026)); W=(a+.022,b-.022); n=len(OBJ)
-    box(*((W[0],q[0],.008,W[1],q[1],2.095) if ax=='x' else (q[0],W[0],.008,q[1],W[1],2.095)),m,.002,lm='P',rot=True)
+    q=sorted((c,c+side*.026)); W=(a+.0185,b-.0185); n=len(OBJ)
+    box(*((W[0],q[0],.002,W[1],q[1],2.102) if ax=='x' else (q[0],W[0],.002,q[1],W[1],2.102)),m,.002,lm='P',rot=True)
     o=c+side*.026
     for z0,z1 in((.16,.92),(1.10,1.96)):
         k=.1; r=((W[0]+k,o,z0,W[1]-k,o+side*.006,z1) if ax=='x' else (o,W[0]+k,z0,o+side*.006,W[1]-k,z1)); box(*r,m,.005,lm='P',rot=False)

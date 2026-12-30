@@ -51,7 +51,7 @@ def tileset(n,o,H,G,N,col=None,hn=2.2,rg=.62,rt=.13,nsize=1024,q=86):
 P=print
 # --- divar boyası, tavan
 if 'a' in PT:
-    a=load('painted_plaster_wall'); save(tone(a,0,.55),'paint',84,None,True); save(load('painted_plaster_wall','nor_gl'),'paint_n',88,768); r=rmap(rough('painted_plaster_wall'),'paint',.8,1.); W=('paint','paint'); 
+    a=load('painted_plaster_wall'); from scipy.ndimage import gaussian_filter as gf_; q=tone(a,0,.55); l=q.mean(2); l=l.mean()+(l-gf_(l,10,mode='wrap'))*.62+(gf_(l,60,mode='wrap')-l.mean())*.15; save(np.repeat(l[...,None],3,2),'paint',84,None,True); save(load('painted_plaster_wall','nor_gl'),'paint_n',88,768); r=rmap(rough('painted_plaster_wall'),'paint',.8,1.); W=('paint','paint'); 
     setm('wall',(.80,.785,.76),.9,'paint','paint',.75,('paint',r),1.35); setm('wall_accent',(.42,.405,.385),.9,'paint','paint',.8,('paint',r),1.35); setm('ceiling',(.89,.89,.88),.95,'paint','paint',.4,('paint',r),1.8)
 # --- divar kağızları: jakkard naxışlı və kətan fakturalı
 if 'b' in PT:

@@ -1,0 +1,9 @@
+// İnsan modelləri: xam (blender/people.py) -> iki səviyyə -> meshopt -> public/m/PEOPLE.json. İşlətmə: node people.mjs <xam qovluq>
+import fs from 'fs'; import {MeshoptEncoder as E,MeshoptSimplifier as S} from 'meshoptimizer'; await E.ready; await S.ready;
+const D=process.argv[2],J=JSON.parse(fs.readFileSync(D+'/people.json')),R=fs.readFileSync(D+'/people.bin'),ST=24,parts=[]; let off=0; const put=b=>{ b=Buffer.from(b); const p=(4-b.length%4)%4; parts.push(b,Buffer.alloc(p)); const o=off; off+=b.length+p; return o };
+const NB=J.bones.length, h={nb:NB,an:[],av:[]};
+for(const a of J.an) h.an.push({k:a.k,n:a.n,fps:a.fps,q:put(R.subarray(a.q,a.q+a.n*NB*8)),p:put(R.subarray(a.p,a.p+a.n*12))});
+for(const a of J.av){ const v=new Uint8Array(R.subarray(a.v,a.v+a.nv*ST)),idx=new Uint32Array(R.buffer.slice(R.byteOffset+a.ix,R.byteOffset+a.ix+a.ni*4)),dv=new DataView(v.buffer),ps=new Float32Array(a.nv*3); for(let i=0;i<a.nv;i++) for(let c=0;c<3;c++) ps[i*3+c]=a.lo[c]+dv.getUint16(i*ST+c*2,true)/65535*(a.hi[c]-a.lo[c]);
+  const l=[]; for(const r of[1,.24]){ let id=idx; if(r<1) [id]=S.simplify(idx,ps,3,Math.floor(idx.length*r/3)*3,.02,[]); const [rm,un]=E.reorderMesh(id=new Uint32Array(id),true,true); const o=new Uint8Array(un*ST); for(let i=0;i<a.nv;i++) if(rm[i]!==0xffffffff) o.set(v.subarray(i*ST,i*ST+ST),rm[i]*ST); const vb=E.encodeVertexBuffer(o,un,ST),ib=E.encodeIndexBuffer(new Uint8Array(id.buffer,id.byteOffset,id.byteLength),id.length,4); l.push({nv:un,ni:id.length,vo:put(vb),vl:vb.length,io:put(ib),il:ib.length}) }
+  h.av.push({k:a.k,g:a.g,lo:a.lo,hi:a.hi,par:a.par,rest:put(R.subarray(a.rest,a.rest+NB*28)),l}); console.log(a.k,l.map(q=>q.ni/3)) }
+fs.writeFileSync('public/m/PEOPLE.json',`{"h":${JSON.stringify(h)},\n"b":"${Buffer.concat(parts).toString('base64')}"}`); for(let i=0;i<J.av.length;i++) for(const s of['','_n']) fs.copyFileSync(`${D}/P${i}${s}.webp`,`public/m/P${i}${s}.webp`); console.log('KB',off>>10);

@@ -58,10 +58,10 @@ def tvunit(w=1.8,m='walnut',tv=1.45,z=1.02):
         box(-w/2,-.2,.17,w/2,.2,.50,m,.004,rot=True)
         for i in range(3): a=-w/2+.012+i*(w-.024)/3; box(a+.003,-.217,.182,a+(w-.024)/3-.003,-.2,.488,m,.003,rot=True)
         for s in(-1,1): box(s*(w/2-.2)-.015,-.15,0,s*(w/2-.2)+.015,.15,.17,'black_metal',lm='P')
-        if tv: h=tv*.5625; box(-tv/2,.165,z,tv/2,.2,z+h,'black_glass',.004); box(-tv/2,.158,z-.012,tv/2,.2,z+.002,'black_metal',lm='P'); box(-.46,-.09,.50,.46,.0,.555,'dark_fabric',.012,lm='P',name='g'); box(w/2-.42,-.08,.50,w/2-.22,.06,.528,'black_glass',.004,lm='P',name='g')
+        if tv: h=tv*.5625; fx('tv',(-tv/2+.012,.1635,z+.012),(tv-.024,0,0),(0,0,h-.024)); box(-tv/2,.165,z,tv/2,.2,z+h,'black_glass',.004); box(-tv/2,.158,z-.012,tv/2,.2,z+.002,'black_metal',lm='P'); box(-.46,-.09,.50,.46,.0,.555,'dark_fabric',.012,lm='P',name='g'); box(w/2-.42,-.08,.50,w/2-.22,.06,.528,'black_glass',.004,lm='P',name='g')
     return g
 def tvwall(tv=1.2,z=1.15):
-    with grp() as g: h=tv*.5625; box(-tv/2,-.045,z,tv/2,-.008,z+h,'black_glass',.004); box(-tv/2+.2,-.01,z+.1,tv/2-.2,0,z+h-.1,'black_metal',lm='P')
+    with grp() as g: h=tv*.5625; fx('tv',(-tv/2+.012,-.0465,z+.012),(tv-.024,0,0),(0,0,h-.024)); box(-tv/2,-.045,z,tv/2,-.008,z+h,'black_glass',.004); box(-tv/2+.2,-.01,z+.1,tv/2-.2,0,z+h-.1,'black_metal',lm='P')
     return g
 def nightstand(lamp_=True,w=.45,m='walnut'):
     with grp() as g:
@@ -119,6 +119,7 @@ def wardrobe(w,h=2.6,d=.6,m='kitchen_white',mir=False,n=None):
             for z in(.97,1.22): box(hx-.004,-d/2-.014,z,hx+.004,-d/2,z+.01,'black_metal',lm='P')
         box(-w/2,-d/2+.03,0,w/2,-d/2+.035,.06,'black_metal')
     return g
+SINK=[None]
 def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=True,up=(None,None),front='kitchen_white',side=None,wm=None,low=None,bs=None):
     """Xətti mətbəx: arxa +Y (divar), x: -w/2..w/2; fridge: soyuducu (x0,x1); sink/hob: x mərkəz"""
     a,b=-w/2,w/2; yb=d/2; yf=-d/2; lf=low or front
@@ -131,25 +132,27 @@ def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=
             for z0,z1 in((.55,.86),(.92,1.3)): xx=f1-.05 if f0<=a+.01 else f0+.05; box(xx-.006,yf-.024,z0,xx+.006,yf-.012,z1,'black_metal',lm='P')
             if f0<=a+.01: s0=f1
             else: s1=f0
-        box(s0,yf+.06,.0,s1,yf+.07,.1,'black_metal'); box(s0,yf+.022,.1,s1,yb,.86,lf,0)
+        box(s0,yf+.06,.0,s1,yf+.07,.1,'black_metal')
+        if sink is None: box(s0,yf+.022,.1,s1,yb,.86,lf,0)
+        else:   # dolab: rakovinanın yeri boşdur
+            kx0,kx1,ky0,ky1=sink-.275,sink+.275,yf+.07,yf+.50; box(s0,yf+.022,.1,s1,yb,.66,lf,0)
+            for q in((s0,yf+.022,kx0,yb),(kx1,yf+.022,s1,yb),(kx0,yf+.022,kx1,ky0),(kx0,ky1,kx1,yb)): box(q[0],q[1],.66,q[2],q[3],.86,lf,0)
         cuts=[]; 
         n=max(1,round((s1-s0)/.6)); k=(s1-s0)/n
         for i in range(n):
             x0=s0+i*k; xm=x0+k/2; 
             if oven and hob is not None and x0<=hob<x0+k: box(x0+.004,yf-.002,.27,x0+k-.004,yf+.022,.845,'black_glass',.004); tube([(x0+.07,yf-.03,.725),(x0+k-.07,yf-.03,.725)],.007,'steel'); [tube([(q,yf,.725),(q,yf-.03,.725)],.006,'steel') for q in(x0+.09,x0+k-.09)]; box(x0+.004,yf-.004,.765,x0+k-.004,yf,.845,'steel',.002,lm='P',name='g'); box(xm-.055,yf-.005,.785,xm+.055,yf-.003,.825,'black_glass',lm='P',name='g'); [box(q-.017,yf-.020,.788,q+.017,yf-.003,.822,'steel',.006,lm='P',name='g') for q in(x0+.075,x0+.13,x0+k-.075,x0+k-.13)]; box(x0+.002,yf,.105,x0+k-.002,yf+.022,.265,lf,.002); hnd(xm,.235); continue
             if wm is not None and x0<=wm<x0+k:
-                box(x0+.004,yf-.004,.03,x0+k-.004,yf+.022,.845,'plastic_white',.004); q=lathe([(.0,.004),(.13,.012),(.145,.018),(.175,.02),(.19,.012),(.192,0)],0,0,0,'steel',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); q=lathe([(.0,.0225),(.13,.021),(.135,.018)],0,0,0,'black_glass',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); box(x0+.03,yf-.007,.74,x0+k-.03,yf-.003,.82,'black_glass',lm='P'); continue
+                box(x0+.004,yf-.004,.03,x0+k-.004,yf+.022,.845,'plastic_white',.004); q=lathe([(.0,.004),(.13,.012),(.145,.018),(.175,.02),(.19,.012),(.192,0)],0,0,0,'steel',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); q=lathe([(.0,.0225),(.13,.021),(.135,.018)],0,0,0,'black_glass',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); box(x0+.03,yf-.007,.74,x0+k-.03,yf-.003,.82,'black_glass',lm='P'); fx('wm',(xm,yf-.0275,.42),(.128,0,0),(0,0,.128)); continue
             if i%2==1: 
                 for z0,z1 in((.105,.35),(.354,.60),(.604,.845)): (box(x0+.002,yf,z0,x0+k-.002,yf+.022,z1,lf,.002),hnd(xm,z1-.035))
             else: box(x0+.002,yf,.105,x0+k-.002,yf+.022,.845,lf,.002); hnd(xm,.81)
         # dəzgah üstü (lavabo üçün kəsik)
         zt=.90
         if sink is not None:
-            sx0,sx1,sy0,sy1=sink-.24,sink+.24,yf+.09,yf+.47
+            sx0,sx1,sy0,sy1=sink-.255,sink+.255,yf+.09,yf+.48
             for q in((s0,yf-.015,sx0,yb),(sx1,yf-.015,s1,yb),(sx0,yf-.015,sx1,sy0),(sx0,sy1,sx1,yb)): box(q[0],q[1],.862,q[2],q[3],zt,top,0)
-            box(sx0,sy0,.72,sx1,sy1,.724,'steel'); 
-            for q in((sx0-.002,sy0,sx0,sy1),(sx1,sy0,sx1+.002,sy1),(sx0,sy0-.002,sx1,sy0),(sx0,sy1,sx1,sy1+.002)): box(q[0],q[1],.72,q[2],q[3],zt-.002,'steel')
-            cyl(sink,(sy0+sy1)/2,.724,.727,.045,'chrome'); fy=sy1+.055; cyl(sink,fy,zt,zt+.012,.028,'chrome'); tube([(sink,fy,zt),(sink,fy,zt+.27),(sink,fy-.01,zt+.33),(sink,fy-.08,zt+.355),(sink,fy-.17,zt+.33),(sink,fy-.185,zt+.27)],.011,'chrome',12,bez=True); tube([(sink+.012,fy,zt+.06),(sink+.07,fy,zt+.075)],.007,'chrome')
+            SINK[0](sink,(sy0+sy1)/2,sx1-sx0,sy1-sy0,zt)
         else: box(s0,yf-.015,.862,s1,yb,zt,top,.002)
         box(s0,yb-.014,zt,s1,yb-.002,zt+.55,bs or top,0)
         if hob is not None:

@@ -1,7 +1,7 @@
 import sys,os; sys.path.insert(0,os.path.dirname(__file__))
 from site_ import *; import lib,time
 k=sys.argv[1]; which=[int(x) for x in sys.argv[2].split(',')]; mode=sys.argv[3]; out=sys.argv[4]; res=int(sys.argv[5]) if len(sys.argv)>5 else 640
-t=time.time(); lib.reset(); info=SC[k](); print('build',round(time.time()-t,1),'objs',len(OBJ),'tris',sum(len(p.vertices)-2 for o in OBJ for p in o.data.polygons)); 
+t=time.time(); lib.reset(); info=SC[k](); FXL=lib.fxtake(); print('build',round(time.time()-t,1),'objs',len(OBJ),'tris',sum(len(p.vertices)-2 for o in OBJ for p in o.data.polygons)); 
 top={}
 for o in OBJ: n=o.get('ph') or o.data.materials[0].name; top[n]=top.get(n,0)+sum(len(p.vertices)-2 for p in o.data.polygons)
 print(sorted(top.items(),key=lambda a:-a[1])[:14])

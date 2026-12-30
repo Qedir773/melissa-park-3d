@@ -69,7 +69,7 @@ def SITE():
     west=LineString([(-8,-57),(-12,-130),(-16,-188),(-10,-240),(4,-285)]).buffer(3.0)
     south=LineString([LW(118,20),LW(140,13.5),LW(150,-14),LW(152,-33)]).buffer(3.2); sw=LineString([LW(152,-33),(-12,-215)]).buffer(3.0) 
     roads=unary_union(st+[r1,north,west,south]).buffer(2).buffer(-2).intersection(R)-BU.buffer(2.6)
-    park_=unary_union([LB(4+i*24,20.4,24+i*24,24.9) for i in range(4)]+[LB(2+i*26,31.7,24+i*26,36.4) for i in range(4)])
+    park_=unary_union([LB(4+i*24,20.4,24+i*24,24.9) for i in range(4)]+[LB(2+i*26,31.7,24+i*26,36.4) for i in range(4)]+[LB(-17.0,-26,-14.7,22)])   # qərb küçəsində uzununa dayanacaq cibi
     roads=roads-park_; bike=LB(-6,37.0,96,39.0)-roads
     plaza=unary_union([LB(-3,-17.8,90,-13.2)]+[LB(6+i*28.87,-14,17+i*28.87-.0,-3) for i in range(3)]+[LB(28.87*i+9.5,-31,28.87*i+13.5,-14) for i in range(3)]+[Point(LW(43.3,-15.5)).buffer(8.5,64)])
     walk=(BU.buffer(3.4,join_style='mitre')|plaza|LB(-8,39.6,100,45)|roads.buffer(1.9)|LB(92.5,-18,137.5,17.2)).intersection(R)-roads-park_-bike-BU
@@ -275,8 +275,9 @@ def SITE():
             if random.random()<.72: p=LW(4+i*24+j*2.5+1.25,22.7+random.uniform(-.25,.25)); CR.append([round(p[0],2),round(p[1],2),.02,round(FA+pi/2*(1 if random.random()<.6 else -1)+random.uniform(-.04,.04),3),random.randrange(8)])
         for j in range(8):
             if random.random()<.66: p=LW(2+i*26+j*2.45+1.22,34.1+random.uniform(-.25,.25)); CR.append([round(p[0],2),round(p[1],2),.02,round(FA+pi/2*(1 if random.random()<.5 else -1)+random.uniform(-.04,.04),3),random.randrange(8)])
-    for X,Y,a in((36,26.6,0),(66,29.9,pi),(12,29.9,pi)): p=LW(X,Y); CR.append([round(p[0],2),round(p[1],2),0,round(FA+a,3),random.randrange(8)])
-    for l in(north,west):
+    for i in range(8):   # hərəkət zolağında dayanan maşın yoxdur: oradan canlı trafik keçir
+        if i not in(2,5): p=LW(-15.8+random.uniform(-.08,.08),-23+i*6+random.uniform(-.2,.2)); CR.append([round(p[0],2),round(p[1],2),.02,round(FA+pi/2*(1 if i%4 else -1)+random.uniform(-.02,.02),3),random.randrange(8)])
+    for l in(north,):
         c=l.buffer(-1.42).exterior
         for i in range(int(c.length/9)):
             a,b=c.interpolate(i*9),c.interpolate(i*9+.5); rz=math.atan2(b.y-a.y,b.x-a.x); u=Vector((math.cos(rz),math.sin(rz))); v=Vector((-u.y,u.x)); fp=Polygon([(a.x+u.x*q+v.x*w,a.y+u.y*q+v.y*w) for q,w in((-2.45,-.95),(2.45,-.95),(2.45,.95),(-2.45,.95))])

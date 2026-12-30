@@ -58,8 +58,9 @@ function doors(dt){ dyn=[]; let pr=null; if(P.space==='corr'||P.space==='unit'){
       if(st.o<.55) dyn.push([Math.min(d.r[0][0],d.r[1][0]),Math.min(d.r[0][1],d.r[1][1]),Math.max(d.r[0][0],d.r[1][0]),Math.max(d.r[0][1],d.r[1][1])]); if(dist<1.6&&P.space==='corr') pr={k:'unit',u} }
     for(const Hq of act) if(Hq.u&&TYPES[Hq.t]) for(const q of Object.values(Hq.parts)) if(q.bal){ const m=(q.a+q.b)/2, p=toF(Hq.u,...(q.ax==='x'?[m,q.c]:[q.c,m])), dist=Math.hypot(P.X-p[0],P.Y-p[1]); const want=dist<1.15||q.o>.02&&dist<1.6?1:0; if(q.o!==want){ if(want&&q.o===0) A.door(); q.o=cl(q.o+(want?1:-1)*dt*1.4,0,1); setLeaf(Hq.root,q,q.a,-q.out,1.45*sm(0,1,q.o)); N.shadow=1 } if(q.o<.5){ const a=toF(Hq.u,...(q.ax==='x'?[q.a,q.c-.05]:[q.c-.05,q.a])),b=toF(Hq.u,...(q.ax==='x'?[q.b,q.c+.05]:[q.c+.05,q.b])); dyn.push([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]) } } }
   // lift qapıları
+  if(P.space==='unit'&&!pr){ const it=N.pick?.(); if(it) pr={k:'it',it} }
   if(P.space!=='unit'&&P.space!=='out'){ const o=P.e*SL; for(let i=0;i<3;i++) if(!(i===L.j&&L.open>.6)) dyn.push([o+LX,LY[i]-.6,o+LX+.12,LY[i]+.6]); if(!P.inL){ let bi=-1,bd=1.9; for(let i=0;i<3;i++){const d=Math.hypot(P.X-o-LX,P.Y-LY[i]); if(d<bd){bd=d;bi=i}} if(bi>=0&&L.st==='idle'&&L.open<.1) pr={k:'lift',i:bi} } }
-  if(JSON.stringify(pr?.k+(pr?.u?.id||'')+(pr?.i??''))!==N.prk){ N.prk=JSON.stringify(pr?.k+(pr?.u?.id||'')+(pr?.i??'')); N.pr=pr; N.onPrompt(pr) } }
+  const pk_=JSON.stringify(pr?.k+(pr?.u?.id||'')+(pr?.i??'')+(pr?.it?pr.it.id+pr.it.on:'')); if(pk_!==N.prk){ N.prk=pk_; N.pr=pr; N.onPrompt(pr) } }
 // ---- lift
 const hostLift=()=>[...act].find(h=>h.t===(P.space==='foy'||P.space==='out'||P.floor===1?'F':'E'));
 export async function callLift(i){ if(L.st!=='idle') return; L.j=i; L.e=P.e; const X=await loadHQ('X'); act.add(X); place(X,{id:'X'+i+P.e,t:'X',sx:1,sy:1,tx:P.e*SL+LX+.13,ty:LY[i]},P.y); L.st='call'; L.t=.9; rebuild(); A.click() }

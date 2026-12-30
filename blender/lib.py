@@ -100,6 +100,14 @@ class grp:  # with grp() as g: ... ; g.objs
     def __enter__(s): s.i=len(OBJ); s.c=len(COL); return s
     def __exit__(s,*a): s.objs=OBJ[s.i:]
     def put(s,**k): return place(s.objs,**k)
+def fx(kind,p,u=(0,0,0),v=(0,0,0)):
+    """canlı effekt nöqtəsi: p mövqe, u və v vektorları; yerləşdirmə çevrilmələri ilə birgə hərəkət edir"""
+    me=bpy.data.meshes.new('fx'); P=Vector(p); me.from_pydata([P,P+Vector(u),P+Vector(v)],[],[]); o=bpy.data.objects.new('fx',me); o['fx']=kind; OBJ.append(o); return o
+def fxtake():
+    """işarələri OBJ-dən çıxar -> [növ,p,u,v]"""
+    out=[]
+    for o in [q for q in OBJ if q.get('fx')]: a,b,c=[q.co.copy() for q in o.data.vertices]; out.append([o['fx'],*[[round(float(k),4) for k in w] for w in(a,b-a,c-a)]]); OBJ.remove(o)
+    return out
 _ph={}
 def ph(n,x,y,z,rz=0,s=1,pick=None,ratio=1,lm='P',tris=None,ov=None,ratio_leaf=None,no=()):
     """Poly Haven modeli; materiallar ph_<ad>_<mat> kimi ixrac olunur"""
@@ -187,7 +195,7 @@ def window(ax,c,a,b,z0,z1,th,out,cols=3,trans=None,door_=None,sill=True,m='pvc',
     if isd:
         for q in OBJ[bd:]: q['part']='bal:%s:%.3f:%.3f:%.3f:%d'%(ax,c+of,a,b,out)
     if sill: 
-        i=c-out*(th/2+.05); o=c+of-out*d/2; s0,s1=sorted((i,o)); (box(a-.04,s0,z0-.035,b+.04,s1,z0,'sill',.006) if ax=='x' else box(s0,a-.04,z0-.035,s1,b+.04,z0,'sill',.006))
+        i=c-out*(th/2+.05); o=c+of-out*d/2; s0,s1=sorted((i,o)); (box(a-.04,s0,z0-.030,b+.04,s1,z0+.008,'sill',.006) if ax=='x' else box(s0,a-.04,z0-.030,s1,b+.04,z0+.008,'sill',.006))
 def curtain(ax,c,a,b,z0,z1,m='curtain',n=None,amp=.035,seed=1,lm='L',face=1):
     w=abs(b-a); n=n or max(3,int(w/.11)); r=random.Random(seed); ph_=[r.uniform(-.5,.5) for _ in range(n+2)]; am=[r.uniform(.7,1.2) for _ in range(n+2)]
     def f(u,v):

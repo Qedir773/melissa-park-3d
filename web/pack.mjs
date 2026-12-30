@@ -24,7 +24,7 @@ for(const k of KS){ const f=`${RAW}/${k}.json`; if(!fs.existsSync(f)) continue; 
       const o=new Uint8Array(map.size*ST); for(const [a,b] of map){ o.set(q.v.subarray(a*ST,a*ST+ST),b*ST); const c=e.a.map(x=>Math.round(Math.sqrt(Math.min(1,Math.max(0,x)))*255)); o[b*ST+12]=c[0]; o[b*ST+13]=c[1]; o[b*ST+14]=c[2]; o[b*ST+15]=cut?0:255 }
       VV.push(o); II.push(nn); base+=map.size; }
     const v=new Uint8Array(base*ST); let p=0; for(const o of VV){v.set(o,p); p+=o.length} const q=enc(v,base,II.flat()); L={nv:q.nv,ni:q.ni,vo:put(q.vb),vl:q.vb.length,io:put(q.ib),il:q.ib.length}; }
-  const h={k,lo:J.lo,ext:J.ext,mx:J.mx,g,lod:L,mir:J.mir,rooms:J.info.rooms,entry:J.info.entry,door:J.info.door,planar:J.info.planar,col:J.col,H:J.H,xwin:J.xwin,wins:J.wins}; let hj=Buffer.from(JSON.stringify(h)); hj=Buffer.concat([hj,Buffer.alloc((4-hj.length%4)%4,32)]); const l=Buffer.alloc(4); l.writeUInt32LE(hj.length);
+  const h={k,lo:J.lo,ext:J.ext,mx:J.mx,g,lod:L,mir:J.mir,rooms:J.info.rooms,entry:J.info.entry,door:J.info.door,planar:J.info.planar,fx:J.info.fx,col:J.col,H:J.H,xwin:J.xwin,wins:J.wins}; let hj=Buffer.from(JSON.stringify(h)); hj=Buffer.concat([hj,Buffer.alloc((4-hj.length%4)%4,32)]); const l=Buffer.alloc(4); l.writeUInt32LE(hj.length);
   fs.writeFileSync(`${OUT}/${k}.mpk`,Buffer.concat([l,hj,...parts])); console.log(k,'tri',T,'lod',L?L.ni/3:0,'KB',Math.round((off+hj.length)/1024)); }
 
 const ph={}; for(const f of fs.readdirSync(RAW)) if(f.startsWith('ph_')) Object.assign(ph,JSON.parse(fs.readFileSync(`${RAW}/${f}`))); if(Object.keys(ph).length) fs.writeFileSync(`${OUT}/../ph.json`,JSON.stringify(ph));
