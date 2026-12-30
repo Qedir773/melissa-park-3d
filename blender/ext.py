@@ -14,7 +14,7 @@ def seg(k,y,x0,x1,out,cat,ops=(),z0=-.2,z1=2.8,rev=.2):
         if za>z0: P(a,b,z0,za,cat)
         if zb<z1: P(a,b,zb,z1,cat)
         i=y-out*rev; s=lambda p:quad(p,'ext_rev')
-        s([(a,y,za),(a,i,za),(a,i,zb),(a,y,zb)][::out]); s([(b,y,za),(b,i,za),(b,i,zb),(b,y,zb)][::-out]); s([(a,y,zb),(a,i,zb),(b,i,zb),(b,y,zb)][::out]); s([(a,y,za),(a,i,za),(b,i,za),(b,y,za)][::-out])
+        s([(a,y,za),(a,i,za),(a,i,zb),(a,y,zb)][::-out]); s([(b,y,za),(b,i,za),(b,i,zb),(b,y,zb)][::out]); s([(a,y,zb),(a,i,zb),(b,i,zb),(b,y,zb)][::-out]); s([(a,y,za),(a,i,za),(b,i,za),(b,y,za)][::out])
         ctxo([quad([(a,i,za),(b,i,za),(b,i,zb),(a,i,zb)],'black_glass')]); XW.setdefault(k,[]).append([round(v,3) for v in(a,i,za,b-a,zb-za,out,o[4],o[5])]); c=b
     if c<x1: P(c,x1,z0,z1,cat)
 def side(x,ya,yb,cat,face,z0=-.2,z1=2.8): 
@@ -25,9 +25,9 @@ def loggia_(k,x0,x1,yf,yb,out,win_,door_):
     """yf fasad müstəvisi, yb arxa divar"""
     seg(k,yb,x0,x1,out,'ext_light',[(*win_,.75,2.5,1,0),(*door_,.02,2.5,1,.73)],rev=.1); side(x0,yf,yb,'ext_light',1); side(x1,yf,yb,'ext_light',-1)
     a,b=sorted((yf,yb)); quad([(x0,a,0),(x1,a,0),(x1,b,0),(x0,b,0)],'ext_floor'); quad([(x0,a,2.8),(x0,b,2.8),(x1,b,2.8),(x1,a,2.8)],'ext_slab')
-    q=sorted((yf,yf-out*.14)); box(x0,q[0],-.2,x1,q[1],1.02,'ext_par'); rail(x0+.02,x1-.02,yf-out*.07); lamp('POINT',(x0+x1)/2,(yf+yb)/2,2.68,9,size=.06)
+    q=sorted((yf,yf-out*.14)); box(x0,q[0],-.2,x1,q[1],1.02,'ext_par',skip='zxX'); rail(x0+.02,x1-.02,yf-out*.07); lamp('POINT',(x0+x1)/2,(yf+yb)/2,2.68,9,size=.06)
 def balc_(x0,x1,y,out,d=1.55):
-    y1=y+out*d; a,b=sorted((y,y1)); box(x0,a,-.2,x1,b,-.001,'ext_slab',skip='Z'); quad([(x0,a,0),(x1,a,0),(x1,b,0),(x0,b,0)],'ext_floor'); q=sorted((y1,y1-out*.12)); box(x0,q[0],-.2,x1,q[1],1.02,'ext_par'); box(x0,a,-.2,x0+.12,b,1.02,'ext_par'); box(x1-.12,a,-.2,x1,b,1.02,'ext_par'); rail(x0+.02,x1-.02,y1-out*.06)
+    y1=y+out*d; a,b=sorted((y,y1)); quad([(x0,a,0),(x1,a,0),(x1,b,0),(x0,b,0)],'ext_floor'); q=sorted((y1,y1-out*.12)); w='yY'; ya,yb=sorted((y,y1-out*.12)); box(x0,q[0],-.2,x1,q[1],1.02,'ext_par',skip='z'); box(x0,ya,-.2,x0+.12,yb,1.02,'ext_par',skip='z'+w); box(x1-.12,ya,-.2,x1,yb,1.02,'ext_par',skip='z'+w); rail(x0+.02,x1-.02,y1-out*.06)
     quad([(x0,a,2.8),(x0,b,2.8),(x1,b,2.8),(x1,a,2.8)],'ext_slab'); lamp('POINT',(x0+x1)/2,(y+y1)/2,2.68,9,size=.06)
 def acu(x,y,out,z=.35): ph('exterior_aircon_unit',x,y+out*.22,z,0 if out<0 else pi,s=.85,tris=500,no=('rusted','unit_02'))
 def SEC():
@@ -55,6 +55,8 @@ def GND():
     for y in(-2.2,-1.4,-.7): box(9.4,y-.02,3.40,14.0,y+.02,3.414,'led',lm='N'); lamp('AREA',11.7,y,3.39,26,size=4.6,size2=.05)
     ctxo([quad([(7.3,-.16,0),(16.1,-.16,0),(16.1,-.16,3.3),(7.3,-.16,3.3)],'black_glass')])
     # yuxarı konsolların altı və sütunlar
+    # 2-ci mərtəbə eyvanlarının altı (SEC plitəsi yalnız yuxarı mərtəbənin altını bağlayır)
+    quad([(22.56,-1.90,h),(22.56,-.35,h),(25.76,-.35,h),(25.76,-1.90,h)],'ext_slab'); quad([(3.58,14.99,h),(3.58,16.54,h),(6.78,16.54,h),(6.78,14.99,h)],'ext_slab')
     for x0,x1 in((3.59,10.49),(15.46,22.36)): quad([(x0,-1.85,h-.001),(x0,-.35,h-.001),(x1,-.35,h-.001),(x1,-1.85,h-.001)],'ext_slab')
     for x in(3.8,6.75,10.28,15.67,18.9,22.15): box(x-.2,-1.82,0,x+.2,-1.42,h,'ext_stone')
     for a,b in((.35,6.45),(7.1,10.6)): shop(a,b,14.99,1)
@@ -68,12 +70,16 @@ def GEND():
 def ROOF():
     y0,y1=-.35,14.99; floor(0,y0,SL,y1,'ext_roof'); 
     for x0,x1,a,b in((3.59,10.49,-1.85,-.35),(15.46,22.36,-1.85,-.35),(6.78,13.68,y1,16.73),(22.56,25.88,14.93,16.45)): floor(x0,a,x1,b,'ext_roof')
-    def par(xa,ya,xb,yb): 
-        a,b=sorted((xa,xb)); c,d=sorted((ya,yb)); box(a-.12,c-.12,-.2,b+.12,d+.12,1.05,'ext_light'); box(a-.2,c-.2,1.05,b+.2,d+.2,1.17,'ext_white')
+    def par(xa,ya,xb,yb):
+        # künclərdə qutular kəsişmir (eyni müstəvidə iki üz = titrəmə)
+        a,b=sorted((xa,xb)); c,d=sorted((ya,yb)); cl=lambda v,e:min(SL-e,max(e,v))
+        for r,z0,z1,m,sk,e in((.12,-.2,1.05,'ext_light','z',.22),(.2,1.05,1.17,'ext_white','',.01)):
+            if b-a>.001: box(cl(a-r,e),c-r,z0,cl(b+r,e),d+r,z1,m,skip=sk)
+            else: box(a-r,c+r,z0,b+r,d-r,z1,m,skip=sk+'yY')
     W=[(0,-.23),(3.71,-.23),(3.71,-1.73),(10.37,-1.73),(10.37,-.23),(15.58,-.23),(15.58,-1.73),(22.24,-1.73),(22.24,-.23),(SL,-.23)]; E=[(0,14.87),(6.9,14.87),(6.9,16.61),(13.56,16.61),(13.56,14.81),(22.68,14.81),(22.68,16.33),(25.76,16.33),(25.76,14.81),(SL,14.81)]
     for Q in(W,E):
         for p,q in zip(Q,Q[1:]): par(*p,*q)
-    for xa in(0,SL-.22): box(xa,y0,-.45,xa+.22,y1,1.05,'ext_light'); box(xa-(.05 if xa else .05),y0-.02,1.05,xa+.27,y1+.02,1.15,'ext_white')
+    for xa in(0,SL-.22): box(xa,y0,-.2,xa+.22,y1,1.05,'ext_light',skip='z'); box(xa-(.05 if xa else 0),y0-.02,1.05,xa+(.22 if xa else .27),y1+.02,1.15,'ext_white')
     box(13.7,6.4,0,22.5,14.7,3.3,'ext_light'); box(13.4,6.1,3.3,22.8,15.0,3.5,'ext_white'); box(15,6.36,.05,16,6.42,2.1,'ext_dark')
     # ağ perqola (renderdəki kimi)
     for x0,x1 in((3.7,10.4),(15.6,22.3)):
@@ -82,7 +88,7 @@ def ROOF():
         for y in(-1.72,2.2): box(x0-.3,y-.12,3.5,x1+.3,y+.12,3.78,'ext_white')
         for i in range(8): x=x0+i*(x1-x0)/7; box(x-.05,-2.0,3.78,x+.05,2.5,3.96,'ext_white')
     for i,(x,y) in enumerate(((25,5),(26.4,5),(25,7),(2.5,6),(2.5,8))): box(x-.45,y-.35,.15,x+.45,y+.35,1.0,'ext_rail')
-    cyl(9,9,0,1.9,.9,'ext_rail',20); lamp('POINT',18,4.5,2.8,30,size=.2)
+    cyl(9,9,.03,1.9,.9,'ext_rail',20); lamp('POINT',18,4.5,2.8,30,size=.2)
     return dict(cams=[((-12,-24,14),(14,5,0),28)],rooms=[],H=4,stack=[(SL,0,0),(-SL,0,0)])
 def CAR():
     def L_(t,P): 
@@ -92,15 +98,15 @@ def CAR():
     sg=lambda v,p:math.copysign(abs(v)**p,v)
     TP=[(-2.25,.62),(-2.2,.78),(-2.0,.93),(-1.4,.99),(-.6,.97),(.7,.95),(1.5,.88),(2.05,.74),(2.25,.56)]; BP=[(-2.25,.42),(-2.0,.27),(2.0,.25),(2.25,.38)]; WP=[(-2.25,.62),(-2.1,.80),(-1.6,.885),(0,.905),(1.5,.89),(2.05,.79),(2.25,.58)]
     def body(u,v): s=-2.25+4.5*u; a=pi*v; w=L_(s,WP); zb,zt=L_(s,BP),L_(s,TP); return(s,w*sg(math.cos(a),.33),zb+(zt-zb)*abs(math.sin(a))**.36)
-    grid(31,17,body,'car_paint',sm=50)
+    fl=lambda f:(lambda u,v:f(u,1-v)); grid(31,17,fl(body),'car_paint',sm=50)
     RP=[(-1.95,.93),(-1.35,1.36),(-.7,1.455),(0,1.46),(.55,1.38),(1.22,.90)]
     def cab(u,v,off=0): s=-1.95+3.17*u; a=pi*v; zt=L_(s,RP)+off; zb=.86; h=abs(math.sin(a))**.42; w=(.84-.20*h*min(1,(zt-zb)/.55)); return(s,(w+off)*sg(math.cos(a),.42),zb+(zt-zb)*h)
-    grid(27,17,cab,'car_glass',sm=60); 
+    grid(27,17,fl(cab),'car_glass',sm=60); 
     def roof(u,v): return cab(.235+.44*u,.27+.46*v,.012)
-    grid(9,9,roof,'car_paint',sm=60)
+    grid(9,9,fl(roof),'car_paint',sm=60)
     for s in(-1,1):
         for u0,u1 in((.0,.03),(.40,.425)): 
-            grid(3,7,lambda u,v,u0=u0,u1=u1,s=s:cab(.17+.0*u+(u0 if u<.5 else u1)+(.0 if u0 else 0),(.03+.24*v) if s>0 else 1-(.03+.24*v),.01),'car_paint',sm=60)
+            grid(3,7,lambda u,v,u0=u0,u1=u1,s=s:cab(.17+.0*u+(u0 if u<.5 else u1)+(.0 if u0 else 0),(.27-.24*v) if s>0 else 1-(.03+.24*v),.01),'car_paint',sm=60)
         for x in(-1.38,1.36):
             y=s*.80; o=lathe([(0,.0),(.17,.0),(.19,.02),(.215,.02),(.22,.035),(.31,.035),(.325,.02),(.325,-.18),(0,-.18)],0,0,0,'rubber',24); 
             for p in o.data.polygons: p.material_index=0

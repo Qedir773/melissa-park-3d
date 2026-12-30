@@ -10,7 +10,7 @@ def win(ax,c,a,b,out,cols=3,curt=True,seed=1,full=False,cm='curtain'):
     window(ax,c+out*.175,a,b,WZ[0],WZ[1],.35,out,cols,trans=.55)
     if curt:
         k=c-out*.13; w=.42; 
-        for i,(p,q) in enumerate(((a-.32,a-.32+w),(b+.32-w,b+.32))): curtain(ax,k,p,q,.02,2.70,cm,seed=seed+i)
+        for i,(p,q) in enumerate(((a-.32,a-.32+w),(b+.32-w,b+.32))): curtain(ax,k,p,q,.02,2.70,cm,seed=seed+i,face=-out)
 def balcdoor(ax,c,da,db,wa,wb,out):
     """balkon qapısı (döşəmədən) + yan pəncərə"""
     window(ax,c+out*.175,da,db,.02,WZ[1],.35,out,1,trans=.75,sill=False); window(ax,c+out*.175,wa,wb,.75,WZ[1],.35,out,1)

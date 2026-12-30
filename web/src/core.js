@@ -22,6 +22,26 @@ vec3 skyT(sampler2D t,vec3 d,float r,float m){float v=acos(clamp(d.y,-1.,1.))/3.
 vec3 skyL(vec3 d){return mix(skyT(uSkA,d,uSkR.x,uSkP.x),skyT(uSkB,d,uSkR.y,uSkP.y),uSkP.z);}`;
 export const skyU={uSkA:U.skA,uSkB:U.skB,uSkP:U.skP,uSkR:U.skR}, hazeU={uFogC:U.fogC,uFogS:U.fogS,uFogD:U.fogD,uSunD:U.sunD};
 export const sun=new T.DirectionalLight(0xffffff,1); sun.castShadow=true; sun.shadow.mapSize.set(Q.low?2048:4096,Q.low?2048:4096); sun.shadow.bias=-.0004; sun.shadow.normalBias=.03; scene.add(sun,sun.target);
+// uzaq kölgə: bütün həyəti örtən sabit xəritə (gəzəndə uzaq kölgələr sıçramır); yaxın xəritənin kənarında ona keçir
+export const sunFar=new T.DirectionalLight(0xffffff,0); sunFar.castShadow=true; sunFar.shadow.mapSize.copy(sun.shadow.mapSize); sunFar.shadow.autoUpdate=false; scene.add(sunFar,sunFar.target);
+{ const C=T.ShaderChunk, rep=(k,a,b)=>{ if(!C[k].includes(a)) console.error('shader: '+k); C[k]=C[k].replaceAll(a,b) };
+  rep('shadowmap_pars_fragment','interleavedGradientNoise( gl_FragCoord.xy ) * PI2','.7'); // ekran dənəsi yox: kölgə kənarı qaynamır
+  const f=C.lights_fragment_begin, i=f.indexOf('directionalLightShadow = directionalLightShadows[ i ];'), j=f.indexOf('#endif',i), k=f.indexOf('RE_Direct(',j), e=f.indexOf(';',k)+1; const g=n=>`getShadow( directionalShadowMap[ ${n} ], directionalLightShadows[ ${n} ].shadowMapSize, directionalLightShadows[ ${n} ].shadowIntensity, directionalLightShadows[ ${n} ].shadowBias, directionalLightShadows[ ${n} ].shadowRadius, vDirectionalShadowCoord[ ${n} ] )`;
+  C.lights_fragment_begin=f.slice(0,i)+`
+		#if UNROLLED_LOOP_INDEX == 0
+		if ( receiveShadow ) { float sF=0., sV=1.;
+			#if NUM_DIR_LIGHT_SHADOWS > 1
+			vec2 sQ=abs( vDirectionalShadowCoord[ 0 ].xy - .5 ); sF=smoothstep( .42, .49, max( sQ.x, sQ.y ) );
+			if ( sF > 0. ) sV=${g(1)};
+			#endif
+			if ( sF < 1. ) sV=mix( ${g(0)}, sV, sF );
+			directLight.color*=sV; }
+		#endif
+		`+f.slice(j,k)+`
+		#if !defined( USE_SHADOWMAP ) || NUM_DIR_LIGHT_SHADOWS < 2 || UNROLLED_LOOP_INDEX == 0
+		`+f.slice(k,e)+`
+		#endif
+`+f.slice(e) }
 export const base='./';
 // ---------- yükləmə
 let total=0,done=0; export const prog={cb:()=>{}}; const track=p=>{total++; return p.then(x=>{done++; prog.cb(done/total); return x},e=>{done++; prog.cb(done/total); throw e})};

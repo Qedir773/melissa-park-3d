@@ -8,6 +8,15 @@ lib.reset(); info=SC[k](); HH=info.get('H',H); sc=bpy.context.scene; log('qurulu
 # --- siniflər
 def dims(o): c=np.array([v.co for v in o.data.vertices]); return c.max(0)-c.min(0)
 cls={'L':[],'P':[],'N':[]}
+def upright(o):
+    """içi çölə çevrilmiş bağlı cismi düzəlt (işarəli həcm mənfidirsə üzləri çevir)"""
+    me=o.data
+    if o.get('ph') or o.get('ctx') or o.get('base') or o.get('plan') or len(me.polygons)<8: return 0
+    me.calc_loop_triangles(); v=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); t=np.empty(len(me.loop_triangles)*3,np.int32); me.loop_triangles.foreach_get('vertices',t); T=v[t.reshape(-1,3)].astype(float); T-=T.mean((0,1)); c=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); A=np.linalg.norm(c,axis=1).sum()/2; V=np.einsum('ij,ij->i',T[:,0],np.cross(T[:,1],T[:,2])).sum()/6
+    if V>-.003*A**1.5: return 0
+    me.flip_normals(); return 1
+fl=[o.name.split('.')[0]+':'+o.data.materials[0].name for o in OBJ if upright(o)]; log('cevrilen',len(fl),sorted(set(fl)))
+if os.environ.get('PV')=='dry': sys.exit()
 for i,o in enumerate(OBJ):
     n=o.data.materials[0].name; o['id']=i
     if o.get('ctx'): continue
@@ -162,7 +171,7 @@ ATT={}
 for m,r,s,pf in(('sky',RES,SPP,{'DIRECT','INDIRECT'}),('lamp',RES,int(SPP*1.25),{'DIRECT','INDIRECT'}),('sun',RES//2,SPP//2,{'INDIRECT'})):
     if m=='sun' and not WINS: continue
     mode(m); img=None
-    if LO: img=bpy.data.images.new('lm_'+m,r,r,alpha=True,float_buffer=True); setimg(img); cy.samples=s; sel(LO); sc.render.bake.target='IMAGE_TEXTURES'; bpy.ops.object.bake(type='DIFFUSE',pass_filter=pf,uv_layer='lm',margin=0,use_clear=True,target='IMAGE_TEXTURES'); a=np.empty(r*r*4,np.float32); img.pixels.foreach_get(a); a=a.reshape(r,r,4); mask=a[...,3]>.5; a=a[...,:3]*np.pi; a[~mask]=0; a=np.nan_to_num(a,posinf=0,neginf=0); log(m,'lightmap ortuk',round(mask.mean(),2),'orta',a[mask].mean(0).round(3)); a=dilate(a,mask,4); a=oidn(a); a=dilate(a,mask,3); np.save(f'{OUT}/{k}_{m}.npy',a[::-1].astype(np.float16)); bpy.data.images.remove(img)
+    if LO and not os.environ.get('PV'): img=bpy.data.images.new('lm_'+m,r,r,alpha=True,float_buffer=True); setimg(img); cy.samples=s; sel(LO); sc.render.bake.target='IMAGE_TEXTURES'; bpy.ops.object.bake(type='DIFFUSE',pass_filter=pf,uv_layer='lm',margin=0,use_clear=True,target='IMAGE_TEXTURES'); a=np.empty(r*r*4,np.float32); img.pixels.foreach_get(a); a=a.reshape(r,r,4); mask=a[...,3]>.5; a=a[...,:3]*np.pi; a[~mask]=0; a=np.nan_to_num(a,posinf=0,neginf=0); log(m,'lightmap ortuk',round(mask.mean(),2),'orta',a[mask].mean(0).round(3)); a=dilate(a,mask,4); a=oidn(a); a=dilate(a,mask,3); np.save(f'{OUT}/{k}_{m}.npy',a[::-1].astype(np.float16)); bpy.data.images.remove(img)
     if not PO: continue
     ca=PO.data.color_attributes.new('v_'+m,'FLOAT_COLOR','CORNER'); PO.data.color_attributes.active_color=ca; PO.data.color_attributes.render_color_index=list(PO.data.color_attributes).index(ca) if False else PO.data.color_attributes.render_color_index
     cy.samples=max(32,s); sel(PO); bpy.ops.object.bake(type='DIFFUSE',pass_filter=pf,target='VERTEX_COLORS'); log(m,'vertex')
@@ -179,6 +188,7 @@ def dump(o,tag):
             key=np.c_[vi,np.round(no*6).astype(np.int32)]; _,inv,cnt=np.unique(key,axis=0,return_inverse=True,return_counts=True); inv=inv.ravel(); s_=np.zeros((len(cnt),3)); np.add.at(s_,inv,q); d['v_'+m]=(s_/cnt[:,None])[inv].astype(np.float32)
     np.savez(f'{OUT}/{k}_{tag}.npz',**d); return [m.name for m in me.materials]
 MT={}
+if os.environ.get('PV'): dump(PO,'P'); log('HAZIR'); sys.exit()   # yalnız kiçik əşyalar (təpə işığı)
 if LO: MT['L']=dump(LO,'L')
 if PO: MT['P']=dump(PO,'P')
 if NO: MT['N']=dump(NO,'N')

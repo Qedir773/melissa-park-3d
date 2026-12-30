@@ -76,7 +76,7 @@ def SITE():
     walk=walk-pitch-play-play2; lawn=R-roads-park_-bike-walk-pitch-play-play2-BU
     ZW,ZL=.12,.15
     poly(roads,0,'asphalt'); poly(park_,.02,'pavers'); poly(bike,.06,'bike'); poly(plaza.intersection(walk),ZW,'paving'); poly(walk-plaza,ZW,'pavers'); poly(lawn,ZL,'grass'); edge(lawn,ZW-.02,ZL,'curb'); poly(pitch-PR,ZW,'pitch_g'); poly(PR,ZW,'pitch_r'); poly(play,ZW,'rub_t'); poly(play2,ZW,'rub_b'); 
-    low=roads|park_; bs=poly(R-low,ZW-.015,'curb'); bs['base']=1; bs=poly(low&R,-.012,'curb'); bs['base']=1; edge(low.buffer(.0),0,ZW+.02,'curb',True)
+    low=roads|park_; bs=poly(R-low,ZW-.015,'curb'); bs['base']=1; bs=poly(low&R,-.012,'curb'); bs['base']=1; rb=edge(low.buffer(.0),0,ZW+.02,'curb',True); rb['base']=1
     # döşəmə ətrafı bordür (yol kənarı)
     poly((roads.buffer(.16)-roads-park_).intersection(R),ZW+.025,'curb')
     # yol nişanları
@@ -146,7 +146,7 @@ def SITE():
             for a in(-1.7,1.7): box(-2.1,a-.06,2.5,2.1,a+.06,2.68,'wood_dark'); box(a-.06,-2.1,2.68,a+.06,2.1,2.82,'wood_dark')
             for k in range(9):
                 t=k/9; r=2.5*(1-t); z=2.8+t*1.15; 
-                for q in((-r,-r,r,-r+.1),(-r,r-.1,r,r),(-r,-r,-r+.1,r),(r-.1,-r,r,r)): box(q[0],q[1],z,q[2],q[3],z+.09,'wood_dark',lm='P')
+                for q in((-r,-r,r,-r+.1),(-r,r-.1,r,r),(-r,-r+.1,-r+.1,r-.1),(r-.1,-r+.1,r,r-.1)): box(q[0],q[1],z,q[2],q[3],z+.09,'wood_dark',lm='P')
             box(-1.5,1.2,.4,1.5,1.6,.45,'wood_ext'); box(-1.5,-1.2,.4,-1.1,1.2,.45,'wood_ext'); box(1.1,-1.2,.4,1.5,1.2,.45,'wood_ext'); floor(-2,-2,2,2,'wood_ext',.03)
         putw(g,X,Y,ZL); lamp('POINT',*LW(X,Y),2.6,60,(1,.8,.55),.1)
     # oyun meydançası: qüllə, sürüşkən, yelləncək

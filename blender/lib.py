@@ -186,12 +186,14 @@ def window(ax,c,a,b,z0,z1,th,out,cols=3,trans=None,door_=None,sill=True,m='pvc',
         for q in OBJ[bd:]: q['part']='bal:%s:%.3f:%.3f:%.3f:%d'%(ax,c+of,a,b,out)
     if sill: 
         i=c-out*(th/2+.05); o=c+of-out*d/2; s0,s1=sorted((i,o)); (box(a-.04,s0,z0-.035,b+.04,s1,z0,'sill',.006) if ax=='x' else box(s0,a-.04,z0-.035,s1,b+.04,z0,'sill',.006))
-def curtain(ax,c,a,b,z0,z1,m='curtain',n=None,amp=.035,seed=1,lm='L'):
+def curtain(ax,c,a,b,z0,z1,m='curtain',n=None,amp=.035,seed=1,lm='L',face=1):
     w=abs(b-a); n=n or max(3,int(w/.11)); r=random.Random(seed); ph_=[r.uniform(-.5,.5) for _ in range(n+2)]; am=[r.uniform(.7,1.2) for _ in range(n+2)]
     def f(u,v):
         k=u*n; i=min(int(k),n); s=math.sin(k*2*math.pi+ph_[i]*(1-v)*.6); y=c+amp*am[i]*s*(1-.35*v)+.012*noise.noise(Vector((u*5,v*3,seed))); x=a+(b-a)*u+.012*math.sin(k*4*math.pi)*(1-v*.5); z=z0+(z1-z0)*v
         return (x,y,z) if ax=='x' else (y,x,z)
-    return grid(n*10+1,7,f,m,lm=lm,uvs=(w*1.8,z1-z0),sm=80,name='curt')
+    o=grid(n*10+1,7,f,m,lm=lm,uvs=(w*1.8,z1-z0),sm=80,name='curt')
+    if (face if ax=='y' else -face)*(1 if b>a else -1)<0: o.data.flip_normals()   # üz otağa baxır
+    return o
 def lamp(kind,x,y,z,w,color=(1,.78,.56),size=.1,size2=None,rot=(0,0,0),spread=None):
     l=bpy.data.lights.new('L',kind); l.energy=w; l.color=color
     if kind=='AREA': l.shape='RECTANGLE' if size2 else 'DISK'; l.size=size; l.size_y=size2 or size; l.spread=spread or math.pi

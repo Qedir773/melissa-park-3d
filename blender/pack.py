@@ -102,8 +102,38 @@ def thin(a,isl,W=15):
         a[max(0,Y0-1):Y1+1,max(0,X0-1):X1+1]=np.pad(np.repeat(c,m,1-ax),((min(1,Y0),1),(min(1,X0),1),(0,0)),mode='edge')[:a[max(0,Y0-1):Y1+1].shape[0],:a[0,max(0,X0-1):X1+1].shape[0]]; k+=1
     return k
 def octq(n): return np.clip(np.round(n*127),-127,127).astype(np.int8)
+def apart(D,step=.0008,r=.02):
+    """eyni müstəvidə üst-üstə düşən üzləri aralayır: kiçik üz normal boyunca 0.8 mm qalxır (titrəmənin qarşısı)"""
+    X=[];S_=[];W=[];Q=[]
+    for ci,d in enumerate(D):
+        X.append(d['pos'][d['tri']]); S_.append(np.asarray(d['src'])); W.append(np.full(len(d['tri']),ci)); Q.append(np.arange(len(d['tri'])))
+    X,S_,W,Q=map(np.concatenate,(X,S_,W,Q)); n=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); ar=np.linalg.norm(n,axis=1)/2; n=n/np.maximum(ar*2,1e-12)[:,None]; tot=0
+    for ax in range(3):
+        u=[i for i in range(3) if i!=ax]
+        for sg in(1,-1):
+            I=np.where((n[:,ax]*sg>.9995)&(ar>2e-4))[0]; h=X[I][:,:,ax].mean(1); o=np.argsort(h); I=I[o]; h=h[o]
+            for G in np.split(I,np.where(np.diff(h)>.0004)[0]+1):
+                ss=np.unique(S_[G])
+                if len(ss)<2: continue
+                q=X[G][:,:,u]; lo=q.min((0,1)); sh=((q.max((0,1))-lo)/r).astype(int)+2; bm={}
+                if sh[0]*sh[1]>6e6: continue
+                for g,t in zip(G,q):
+                    a0=((t.min(0)-lo)/r).astype(int); a1=((t.max(0)-lo)/r).astype(int)+1; A,C=np.meshgrid((np.arange(a0[0],a1[0])+.5)*r+lo[0],(np.arange(a0[1],a1[1])+.5)*r+lo[1],indexing='ij')
+                    e=[(t[(i+1)%3,0]-t[i,0])*(C-t[i,1])-(t[(i+1)%3,1]-t[i,1])*(A-t[i,0]) for i in range(3)]; c=(e[0]>-1e-9)&(e[1]>-1e-9)&(e[2]>-1e-9)|(e[0]<1e-9)&(e[1]<1e-9)&(e[2]<1e-9)
+                    if not c.any(): continue
+                    b=bm.setdefault(int(S_[g]),np.zeros(sh,bool)); b[a0[0]:a1[0],a0[1]:a1[1]]|=c
+                L=np.full(sh,-1,np.int8)
+                for s_ in sorted(bm,key=lambda z:-bm[z].sum()):
+                    b=bm[s_]; w=L[b]; v=int(w.max())+1 if (w>=0).sum()>2 else 0; L[b]=np.maximum(L[b],v)
+                    if v:
+                        for g in G[S_[G]==s_]: d=D[W[g]]; d.setdefault('_mv',{}).update({int(j):(ax,sg*step*v) for j in d['tri'][Q[g]]}); tot+=1
+    for d in D:
+        for j,(ax,v) in d.pop('_mv',{}).items(): d['pos'][j,ax]+=v
+    return tot
 for k in KS:
     J=json.load(open(f'{B}/{k}.json')); src={int(a):b for a,b in J['src'].items()}; mx={}
+    GD={c:dict(np.load(f'{B}/{k}_{c}.npz')) for c in 'LP' if c in J['mats']}
+    if k in 'ABCSEFX': print(k,'aralanan ucbucaq',apart(list(GD.values())))
     msk=None; isl=None
     if os.path.exists(f'{B}/{k}_sky.npy'):
         from scipy.ndimage import binary_dilation,binary_opening
@@ -124,7 +154,7 @@ for k in KS:
     allp=np.concatenate([np.load(f'{B}/{k}_{c}.npz')['pos'] for c in J['mats']]); lo=allp.min(0)-.001; ext=(allp.max(0)-lo+.002)
     for c,mats in J['mats'].items():
         mats=['lacq_w' if k in('B','C') and n_=='walnut' else n_ for n_ in mats]
-        d=dict(np.load(f'{B}/{k}_{c}.npz')); d.update(smooth(d) if c=='P' and len(d['pos'])<900000 else {}); tri=d['tri']; pos=d['pos']; nt=len(tri)
+        d=GD.get(c) or dict(np.load(f'{B}/{k}_{c}.npz')); d.update(smooth(d) if c=='P' and len(d['pos'])<900000 else {}); tri=d['tri']; pos=d['pos']; nt=len(tri)
         nl=len(pos); sky=np.full((nl,4),255,np.uint8); lam=np.full((nl,4),255,np.uint8)
         if c=='P':
             for nm,arr,ch in(('sky',sky,slice(0,3)),('lamp',lam,slice(0,3))): 
