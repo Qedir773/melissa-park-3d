@@ -3,6 +3,8 @@ Bakı, Yasamaldakı Melissa Park üçün brauzerdə işləyən 3D gəzinti: 8 bl
 
 Bu simulyasiya **Qədir Vahidov** tərəfindən hazırlanıb. Rəsmi sayt deyil, şirkətə təklif üçün nümunədir.
 
+**Canlı sayt:** https://qedir773.github.io/melissa-park-3d/
+
 **Mündəricat:** [Açmaq](#açmaq) · [Necə gəzmək](#necə-gəzmək) · [Tez-tez dəyişən yerlər](#tez-tez-dəyişən-yerlər) · [Kodu dəyişmək](#kodu-dəyişmək) · [Hostinqə yükləmək](#hostinqə-yükləmək) · [Qovluqlar](#qovluqlar) · [Modeli və işığı yenidən hesablamaq](#modeli-və-işığı-yenidən-hesablamaq) · [Bilinən məhdudiyyətlər](#bilinən-məhdudiyyətlər) · [Mənbələr](#mənbələr)
 
 ## Açmaq
@@ -90,7 +92,13 @@ git add -A && git commit -m "Nə dəyişdi" && git push
 Parol, API açarı və şəxsi məlumatı repoya yazmayın.
 
 ## Hostinqə yükləmək
-Sayt tam statikdir: server kodu, baza və açar yoxdur. `web/public` qovluğunun içindəkiləri (təxminən 50 MB) istənilən statik hostinqə yükləyin.
+Canlı sayt GitHub Pages-dədir və `gh-pages` budağından verilir. `main`-ə göndərmək saytı özü yeniləmir. Dəyişikliyi commit edəndən sonra layihənin əsas qovluğunda bu əmri işlədin:
+```bash
+git push origin $(git subtree split -q --prefix web/public):refs/heads/gh-pages
+```
+1–2 dəqiqəyə yenilənir. `gh-pages` budağını əllə dəyişməyin. Repo bağlı (private) edilsə, pulsuz hesabda canlı sayt sönür.
+
+**Başqa hostinq.** Sayt tam statikdir: server kodu, baza və açar yoxdur. `web/public` qovluğunun içindəkiləri (təxminən 50 MB) istənilən statik hostinqə yükləyin.
 - Hostinq qovluq soruşsa: `web/public`. Yığma əmri lazım deyil.
 - Server `.webp`, `.woff2` və `.json` fayllarını verə bilməlidir, `.json` üçün gzip/brotli sıxılma yükləməni xeyli azaldır.
 
