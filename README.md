@@ -31,5 +31,5 @@ Bu simulyasiya Qədir Vahidov tərəfindən hazırlanıb. Rəsmi sayt deyil.
   - Audi e-tron 2020: lplp32 (4602d4d118b24577881e21c63eaa5340), BYD Song Plus üçün gövdə əsası
 
 ## Fərziyyələr
-Changan UNI-Z və BYD Song Plus üçün açıq lisenziyalı hazır 3D model tapılmadı: gövdə real ölçülərə uyğunlaşdırılıb, ön və arxa hissə yenidən çəkilib, zavod modeli deyil. Nömrə nişanları uydurmadır.
+Changan UNI-Z və BYD Song Plus üçün açıq lisenziyalı hazır 3D model tapılmadı: gövdə real ölçülərə uyğunlaşdırılıb, ön və arxa hissə yenidən çəkilib, zavod modeli deyil. Nömrə nişanları uydurmadır. Sınaqlar proqram rejimində (SwiftShader) aparılıb, real telefon və videokartda yoxlanmayıb.
 ≈30 m² studiya, mənzillərin mərtəbədə düzülüşü, foye, həyətin detalları və mebel müəllif fərziyyəsidir.
