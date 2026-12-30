@@ -1,0 +1,1 @@
+import fs from 'fs'; const o={}; for(const d of process.argv.slice(2)) for(const f of fs.readdirSync(d)) if(f.startsWith('ph_')) Object.assign(o,JSON.parse(fs.readFileSync(d+'/'+f))); fs.writeFileSync('public/ph.json',JSON.stringify(o)); console.log('ph material',Object.keys(o).length);
