@@ -8,6 +8,10 @@ lib.reset(); info=SC[k](); HH=info.get('H',H); sc=bpy.context.scene; log('qurulu
 # --- siniflər
 def dims(o): c=np.array([v.co for v in o.data.vertices]); return c.max(0)-c.min(0)
 cls={'L':[],'P':[],'N':[]}
+# metalda diffuz keçid 0 verir: bişirmə üçün bütün metallar (güzgüdən başqa) boz diffuz sayılır, parıltını brauzer hesablayır
+for mt_ in bpy.data.materials:
+    nd_=mt_.node_tree.nodes.get('Principled BSDF') if mt_.node_tree else None
+    if nd_ and mt_.name!='mirror' and nd_.inputs['Metallic'].default_value>0: nd_.inputs['Metallic'].default_value=0; nd_.inputs['Roughness'].default_value=.6
 def upright(o):
     """içi çölə çevrilmiş bağlı cismi düzəlt (işarəli həcm mənfidirsə üzləri çevir)"""
     me=o.data
@@ -20,7 +24,7 @@ if os.environ.get('PV')=='dry': sys.exit()
 for i,o in enumerate(OBJ):
     n=o.data.materials[0].name; o['id']=i
     if o.get('ctx'): continue
-    if n in('glass','cut','glass_bal') or o.get('base'): c='N'
+    if n in('glass','cut','glass_bal','glass_sh') or o.get('base'): c='N'
     elif info.get('planar'): c='L' if o.get('plan') else 'P'
     elif k=='CAR': c='P'
     elif o.get('ph') or o.name.split('.')[0] in('cush','cloth','curt','g','tube'): c='P'
@@ -29,7 +33,7 @@ for i,o in enumerate(OBJ):
 # --- görünməyən üzlərin silinməsi
 V=[];F=[];own=[]
 for o in OBJ:
-    if o.get('part') or o.get('ctx') or o.data.materials[0].name in('glass','cut'): continue
+    if o.get('part') or o.get('ctx') or o.data.materials[0].name in('glass','cut','glass_sh','frost','tulle'): continue
     b=len(V); V+=[v.co.copy() for v in o.data.vertices]; 
     for p in o.data.polygons: F.append([b+i for i in p.vertices]); own.append(o['id'])
 bvh=BVHTree.FromPolygons(V,F); rm=0; tot=0

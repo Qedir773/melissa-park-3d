@@ -130,6 +130,53 @@ def apart(D,step=.0008,r=.02):
     for d in D:
         for j,(ax,v) in d.pop('_mv',{}).items(): d['pos'][j,ax]+=v
     return tot
+def lines(Q):
+    """hər ox boyu düz xətlərdə duran təpələr: açar -> sıralanmış mövqelər"""
+    out=[]
+    for ax in range(3):
+        u=[i for i in range(3) if i!=ax]; k=Q[:,u[0]].astype(np.int64)*65536+Q[:,u[1]]; o=np.lexsort((Q[:,ax],k)); kk=k[o]; uk,st=np.unique(kk,return_index=True); out.append((uk,np.r_[st,len(kk)],Q[o,ax].astype(np.int64)))
+    return out
+def tjoin(d,Q,LN,mn=40):
+    """T-birləşmələr: başqa üzün təpəsi tilin ortasına düşürsə üçbucağı orada böl (çat və əsmə qalmasın)"""
+    tri=d['tri']; nt=len(tri); nv=len(d['pos']); va=[a for a in d if isinstance(d[a],np.ndarray) and d[a].ndim>=1 and len(d[a])==nv and a!='tri' and d[a].dtype.kind=='f']; ta=[a for a in d if isinstance(d[a],np.ndarray) and len(d[a])==nt and a not in va and a!='tri']
+    todo={}; E=Q[tri].astype(np.int64)
+    for e in range(3):
+        a,b=E[:,e],E[:,(e+1)%3]; df=np.abs(a-b)
+        for ax in range(3):
+            u=[i for i in range(3) if i!=ax]; I=np.where((df[:,u[0]]==0)&(df[:,u[1]]==0)&(df[:,ax]>mn))[0]
+            if not len(I): continue
+            uk,st,ps=LN[ax]; k=a[I][:,u[0]]*65536+a[I][:,u[1]]; j=np.searchsorted(uk,k); lo=np.minimum(a[I,ax],b[I,ax]); hi=np.maximum(a[I,ax],b[I,ax])
+            for t,g,l,h in zip(I,j,lo,hi):
+                z=ps[st[g]:st[g+1]]; z=z[(z>l+3)&(z<h-3)]
+                if len(z): z=np.unique(z); z=z[np.r_[True,np.diff(z)>2]]; todo.setdefault(int(t),{})[e]=(ax,z)
+    if not todo: return 0
+    nV={a:[] for a in va}; nQ=[]; T=[]; tt=[]; base=nv; tot=0; keep=np.ones(nt,bool)
+    def new(i,j,f,q):
+        nonlocal base
+        for a in va: g=lambda x:d[a][x] if x<nv else nV[a][x-nv]; nV[a].append(np.asarray(g(i)*(1-f)+g(j)*f,d[a].dtype))
+        nQ.append(q); base+=1; return base-1
+    for t,ed in todo.items():
+        poly=[]
+        for e in range(3):
+            i,j=int(tri[t,e]),int(tri[t,(e+1)%3]); poly.append((i,e))
+            if e in ed:
+                ax,z=ed[e]; a,b=int(Q[i,ax]),int(Q[j,ax]); z=z if b>a else z[::-1]
+                for p in z: q=Q[i].copy(); q[ax]=p; poly.append((new(i,j,(p-a)/(b-a),q),e))
+        # çoxbucaqlı -> üçbucaqlar: hər dəfə düz xətt üstündə olmayan ən kök qulaq
+        gq=lambda x:(Q[x] if x<nv else nQ[x-nv]).astype(float); L=[p[0] for p in poly]; X={x:gq(x) for x in L}; keep[t]=False
+        nrm=np.cross(X[int(tri[t,1])]-X[int(tri[t,0])],X[int(tri[t,2])]-X[int(tri[t,0])])
+        while len(L)>3:
+            best=-1;bi=0
+            for i in range(len(L)):
+                a,b,c=X[L[i-1]],X[L[i]],X[L[(i+1)%len(L)]]; A=float(np.dot(np.cross(b-a,c-b),nrm)); m=max(((a-b)**2).sum(),((b-c)**2).sum(),((c-a)**2).sum()); s_=A/m if A>1e-6*abs(float(nrm@nrm)) *1e-3 else -1
+                if s_>best: best=s_;bi=i
+            if best<=0: break
+            T.append((L[bi-1],L[bi],L[(bi+1)%len(L)])); tt.append(t); L.pop(bi)
+        T.append(tuple(L[:3])); tt.append(t); tot+=1
+    for a in va: d[a]=np.concatenate([d[a],np.array(nV[a],d[a].dtype).reshape(-1,*d[a].shape[1:])]) if nV[a] else d[a]
+    d['_q']=np.concatenate([Q,np.array(nQ,Q.dtype).reshape(-1,3)]) if nQ else Q
+    for a in ta: d[a]=np.concatenate([d[a][keep],d[a][np.array(tt)]])
+    d['tri']=np.concatenate([tri[keep],np.array(T,tri.dtype)]); return tot
 for k in KS:
     J=json.load(open(f'{B}/{k}.json')); src={int(a):b for a,b in J['src'].items()}; mx={}
     GD={c:dict(np.load(f'{B}/{k}_{c}.npz')) for c in 'LP' if c in J['mats']}
@@ -151,10 +198,11 @@ for k in KS:
         for m in('sky','lamp'): mx[m]=float(max(1e-3,np.percentile(P['v_'+m],99.5)))
     H_=next((np.load(f'{B}/{k}_{m}.npy',mmap_mode='r').shape[0] for m in('sky',) if os.path.exists(f'{B}/{k}_{m}.npy')),64)
     rooms=J['info']['rooms']; G={}; bufs=[]
-    allp=np.concatenate([np.load(f'{B}/{k}_{c}.npz')['pos'] for c in J['mats']]); lo=allp.min(0)-.001; ext=(allp.max(0)-lo+.002)
+    allp=np.concatenate([(GD.get(c) or np.load(f'{B}/{k}_{c}.npz'))['pos'] for c in J['mats']]); lo=allp.min(0)-.001; ext=(allp.max(0)-lo+.002)
+    QA={c:np.round((np.asarray((GD.get(c) or np.load(f'{B}/{k}_{c}.npz'))['pos'])-lo)/ext*65535).astype(np.uint16) for c in J['mats']} if k in 'ABCSEFX' else {}; LN=lines(np.concatenate([QA[c] for c in QA if c!='N'])) if QA else None
     for c,mats in J['mats'].items():
         mats=['lacq_w' if k in('B','C') and n_=='walnut' else n_ for n_ in mats]
-        d=GD.get(c) or dict(np.load(f'{B}/{k}_{c}.npz')); d.update(smooth(d) if c=='P' and len(d['pos'])<900000 else {}); tri=d['tri']; pos=d['pos']; nt=len(tri)
+        d=GD.get(c) or dict(np.load(f'{B}/{k}_{c}.npz')); d.update(smooth(d) if c=='P' and len(d['pos'])<900000 else {}); nb=len(d['tri']); print(k,c,'T-birlesme',tjoin(d,QA[c],LN),nb,'->',len(d['tri'])) if LN is not None and c!='N' else None; tri=d['tri']; pos=d['pos']; nt=len(tri)
         nl=len(pos); sky=np.full((nl,4),255,np.uint8); lam=np.full((nl,4),255,np.uint8)
         if c=='P':
             for nm,arr,ch in(('sky',sky,slice(0,3)),('lamp',lam,slice(0,3))): 
@@ -175,7 +223,7 @@ for k in KS:
         for q,gi in uq.items():
             t=tri[ki==gi]; u=np.unique(t); inv=np.full(nl,-1); 
             sz=M.get(q[0],{}).get('size',1) if not q[0].startswith('ph_') else 1; uv=d['uv'][u]/(1 if q[0].startswith('art') else sz); uv=np.c_[uv[:,0],1-uv[:,1]]; uv=uv-np.floor(uv.min(0))
-            P16=np.round((pos[u]-lo)/ext*65535).astype(np.uint16); u0=uv.min(0); us=np.maximum(uv.max(0)-u0,1e-6); U=np.round((uv-u0)/us*65535).astype(np.uint16); L=np.round(np.clip(lm[u],0,1)*65535).astype(np.uint16); N=octq(d['nor'][u])
+            P16=d['_q'][u] if '_q' in d else np.round((pos[u]-lo)/ext*65535).astype(np.uint16); u0=uv.min(0); us=np.maximum(uv.max(0)-u0,1e-6); U=np.round((uv-u0)/us*65535).astype(np.uint16); L=np.round(np.clip(lm[u],0,1)*65535).astype(np.uint16); N=octq(d['nor'][u])
             V=np.zeros(len(u),dtype=[('p','<u2',4),('n','i1',4),('u','<u2',2),('l','<u2',2),('s','u1',4),('m','u1',4)]); V['p'][:,:3]=P16; V['n'][:,:3]=N; V['u']=U; V['l']=L; V['s']=sky[u]; V['m']=lam[u]
             by=V.view(np.uint8).reshape(len(V),-1); _,first,iv=np.unique(by,axis=0,return_index=True,return_inverse=True); iv=iv.ravel(); inv[u]=iv; idx=inv[t].astype(np.uint32); idx=idx[(idx[:,0]!=idx[:,1])&(idx[:,1]!=idx[:,2])&(idx[:,0]!=idx[:,2])]
             if len(idx): G.setdefault(q,[]).append((by[first],idx,u0,us))

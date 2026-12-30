@@ -1,7 +1,7 @@
 // xam -> meshopt sıxılmış .mpk (HQ + LOD)
 import fs from 'fs'; import {MeshoptEncoder as E,MeshoptSimplifier as S} from 'meshoptimizer';
 await E.ready; await S.ready; const [,,RAW,OUT,...KS]=process.argv; const ST=28;
-const LODK=new Set(['A','B','C','S','E']), FL=new Set(['floor_wood','marble_floor','bath_brown','bath_grey']);
+const LODK=new Set(['A','B','C','S','E']), FL=new Set(['floor_wood','marble_floor','bath_brown','bath_grey','bath_floor_b','bath_floor_g']);
 const pad=b=>{const r=(4-b.length%4)%4; return r?Buffer.concat([b,Buffer.alloc(r)]):b};
 function enc(v,nv,idx){ // v Uint8Array
   let i=new Uint32Array(idx); const [remap,un]=E.reorderMesh(i,true,true); const o=new Uint8Array(un*ST);
@@ -13,7 +13,7 @@ for(const k of KS){ const f=`${RAW}/${k}.json`; if(!fs.existsSync(f)) continue; 
   for(const e of J.g){ const v=new Uint8Array(R.subarray(e.vo,e.vo+e.nv*ST)), idx=new Uint32Array(R.buffer.slice(R.byteOffset+e.io,R.byteOffset+e.io+e.ni*4)); let id=idx; const sr=k==='CAR'?.42:k==='SEC'&&e.m.startsWith('ph_')&&e.ni>900?.13:0; if(sr){ const ps=new Float32Array(e.nv*3),dv=new DataView(v.buffer); for(let a=0;a<e.nv;a++) for(let c=0;c<3;c++) ps[a*3+c]=dv.getUint16(a*ST+c*2,true)/65535*J.ext[c]; const [ni]=S.simplify(idx,ps,3,Math.min(idx.length,Math.floor(idx.length*sr/3)*3),k==='CAR'?.012:.025,['ErrorAbsolute']); if(ni.length) id=ni }
     const q=enc(v,e.nv,id); T+=q.ni/3;
     g.push({m:e.m,a:e.a,c:e.c,p:e.p,r:e.r,u0:e.u0,us:e.us,nv:q.nv,ni:q.ni,vo:put(q.vb),vl:q.vb.length,io:put(q.ib),il:q.ib.length});
-    if(LODK.has(k)&&!e.c&&!['glass','glass_bal'].includes(e.m)&&!FL.has(e.m)) lod.push([e,q]);
+    if(LODK.has(k)&&!e.c&&!['glass','glass_bal','glass_sh','frost','tulle'].includes(e.m)&&!FL.has(e.m)) lod.push([e,q]);
   }
   let L=null; if(lod.length){ // birləşdirilmiş sadə model: uv0 yerinə rəng (sqrt, 8bit)
     const VV=[],II=[]; let base=0;

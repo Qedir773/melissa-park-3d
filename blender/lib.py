@@ -23,6 +23,7 @@ def mat(n):
         nt.links.new(t.outputs[0],mx.inputs[0]); nt.links.new(mx.outputs[0],b.inputs['Base Color'])
     if d.get('emit'): b.inputs['Emission Color'].default_value=(*d['emit'],1); b.inputs['Emission Strength'].default_value=0; EMIT[n]=d.get('estr',1)
     if d.get('glass'): b.inputs['Alpha'].default_value=.12
+    if d.get('alpha'): b.inputs['Alpha'].default_value=d['alpha']
     return m
 def link(me,name,mats,lm='L'):
     o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o)
@@ -111,6 +112,7 @@ def ph(n,x,y,z,rz=0,s=1,pick=None,ratio=1,lm='P',tris=None,ov=None,ratio_leaf=No
         if me.uv_layers: 
             me.uv_layers[0].name='uv0'
             for u in list(me.uv_layers)[1:]: me.uv_layers.remove(u)
+        bw=bmesh.new(); bw.from_mesh(me); ds=max((max(v.co[i] for v in bw.verts)-min(v.co[i] for v in bw.verts)) for i in range(3)); bmesh.ops.remove_doubles(bw,verts=bw.verts[:],dist=ds*2e-5); bw.to_mesh(me); bw.free(); smooth(me,50)
         q=bpy.data.objects.new('ph_'+n,me); bpy.context.scene.collection.objects.link(q); q['lm']=lm; q['ph']=n
         t=sum(len(p.vertices)-2 for p in me.polygons); rr=min(ratio,(tris/len(ms)/t) if tris else 1); rr=min(1,rr*(ratio_leaf if 'lea' in o.name else 1)) if ratio_leaf else rr
         if rr<1: md=q.modifiers.new('d','DECIMATE'); md.ratio=rr; apply(q)

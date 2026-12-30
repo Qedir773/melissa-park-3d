@@ -58,7 +58,7 @@ def tvunit(w=1.8,m='walnut',tv=1.45,z=1.02):
         box(-w/2,-.2,.17,w/2,.2,.50,m,.004,rot=True)
         for i in range(3): a=-w/2+.012+i*(w-.024)/3; box(a+.003,-.217,.182,a+(w-.024)/3-.003,-.2,.488,m,.003,rot=True)
         for s in(-1,1): box(s*(w/2-.2)-.015,-.15,0,s*(w/2-.2)+.015,.15,.17,'black_metal',lm='P')
-        if tv: h=tv*.5625; box(-tv/2,.165,z,tv/2,.2,z+h,'black_glass',.004); box(-tv/2,.158,z-.012,tv/2,.2,z+.002,'black_metal',lm='P')
+        if tv: h=tv*.5625; box(-tv/2,.165,z,tv/2,.2,z+h,'black_glass',.004); box(-tv/2,.158,z-.012,tv/2,.2,z+.002,'black_metal',lm='P'); box(-.46,-.09,.50,.46,.0,.555,'dark_fabric',.012,lm='P',name='g'); box(w/2-.42,-.08,.50,w/2-.22,.06,.528,'black_glass',.004,lm='P',name='g')
     return g
 def tvwall(tv=1.2,z=1.15):
     with grp() as g: h=tv*.5625; box(-tv/2,-.045,z,tv/2,-.008,z+h,'black_glass',.004); box(-tv/2+.2,-.01,z+.1,tv/2-.2,0,z+h-.1,'black_metal',lm='P')
@@ -86,20 +86,26 @@ def bed(w=1.6,L=2.05,cloth=True,m='sofa',seed=2,throw='dark_fabric'):
             c=cushion(.62,.44,.17,'linen',n=12,pil=True,wr=.011,seed=seed+sx+4); place([c],sx*w*.225,L/2-.43,.655,rx=.75)
         c=cushion(.5,.3,.15,throw,n=11,pil=True,wr=.007,seed=9); place([c],0,L/2-.66,.655,rx=.85)
     if cloth:
-        sc=bpy.context.scene; T=[]
+        sc=bpy.context.scene; T=[]; raw=[]
         def sim(w2,l2,y0,z0,mt,q=.16,nx=46,ny=40,th=.022,fr=34):
             bm=bmesh.new(); bmesh.ops.create_grid(bm,x_segments=nx,y_segments=ny,size=.5)
             for v in bm.verts: v.co=Vector((v.co.x*w2,v.co.y*l2+y0,z0+.012*noise.noise(v.co*6)))
             me=bpy.data.meshes.new('cl'); bm.to_mesh(me); bm.free(); boxuv(me); o=link(me,'cloth',mt); c=o.modifiers.new('c','CLOTH'); s=c.settings; s.quality=6; s.mass=q; s.bending_stiffness=.9; s.tension_stiffness=18; s.compression_stiffness=18; c.collision_settings.distance_min=.008; c.collision_settings.use_self_collision=False
             sc.frame_start=1; sc.frame_end=fr; c.point_cache.frame_end=fr
             for f in range(1,fr+1): sc.frame_set(f)
-            apply(o); md=o.modifiers.new('ss','SMOOTH'); md.iterations=2; md.factor=.4; md2=o.modifiers.new('s','SOLIDIFY'); md2.thickness=th; md2.offset=1; apply(o); smooth(o.data,85); sc.frame_set(1); return o
+            apply(o); md=o.modifiers.new('ss','SMOOTH'); md.iterations=2; md.factor=.4; apply(o); raw.append(o.data.copy()); md2=o.modifiers.new('s','SOLIDIFY'); md2.thickness=th; md2.offset=1; apply(o); smooth(o.data,85); sc.frame_set(1); return o
         bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); 
         for v in bm.verts: v.co=Vector((v.co.x*(w+.02),v.co.y*(L-.02),.27+v.co.z*.54+0))
         bmesh.ops.bevel(bm,geom=bm.edges[:],offset=.05,segments=3,affect='EDGES'); me=bpy.data.meshes.new('col'); bm.to_mesh(me); bm.free(); co=bpy.data.objects.new('col',me); sc.collection.objects.link(co); co.modifiers.new('k','COLLISION'); co.collision.thickness_outer=.01; co.collision.cloth_friction=20
         with grp() as g2:
             d=sim(w+.62,1.42,-.36,.60,'bed_white'); 
-        with grp() as g3: t=sim(w+.50,.62,-.62,.645,throw,nx=44,ny=16,th=.012)
+        with grp() as g3:   # pled: yorğanın öz səthindən kəsilir, ona görə heç vaxt altına düşmür
+            bm=bmesh.new(); bm.from_mesh(raw[0]); bm.normal_update(); up=sum(f.normal.z*f.calc_area() for f in bm.faces)
+            for co_,no_ in(((0,-.98,0),(0,-1,0)),((0,-.42,0),(0,1,0))): bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=co_,plane_no=no_,clear_outer=True)
+            if up<0: bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+            bm.normal_update(); N={v:v.normal.copy() for v in bm.verts}
+            for v,n in N.items(): v.co+=n*(.026+.004*noise.noise(v.co*9))
+            me=bpy.data.meshes.new('cl'); bm.to_mesh(me); bm.free(); boxuv(me); o=link(me,'cloth',throw); md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.012; md.offset=1; apply(o); smooth(o.data,85)
         bpy.data.objects.remove(co); g.objs+=g2.objs+g3.objs
     return g
 def wardrobe(w,h=2.6,d=.6,m='kitchen_white',mir=False,n=None):
@@ -113,9 +119,11 @@ def wardrobe(w,h=2.6,d=.6,m='kitchen_white',mir=False,n=None):
             for z in(.97,1.22): box(hx-.004,-d/2-.014,z,hx+.004,-d/2,z+.01,'black_metal',lm='P')
         box(-w/2,-d/2+.03,0,w/2,-d/2+.035,.06,'black_metal')
     return g
-def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=True,up=(None,None),front='kitchen_white',side=None,wm=None):
+def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=True,up=(None,None),front='kitchen_white',side=None,wm=None,low=None,bs=None):
     """Xətti mətbəx: arxa +Y (divar), x: -w/2..w/2; fridge: soyuducu (x0,x1); sink/hob: x mərkəz"""
-    a,b=-w/2,w/2; yb=d/2; yf=-d/2
+    a,b=-w/2,w/2; yb=d/2; yf=-d/2; lf=low or front
+    def hnd(x,z,l=.09):
+        box(x-l,yf-.026,z,x+l,yf-.018,z+.008,'black_metal',.002,lm='P',name='g'); [box(x+q*(l-.012)-.004,yf-.019,z+.001,x+q*(l-.012)+.004,yf+.001,z+.007,'black_metal',lm='P',name='g') for q in(-1,1)]
     with grp() as g:
         s0,s1=(a,b)
         if fridge:
@@ -123,17 +131,17 @@ def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=
             for z0,z1 in((.55,.86),(.92,1.3)): xx=f1-.05 if f0<=a+.01 else f0+.05; box(xx-.006,yf-.024,z0,xx+.006,yf-.012,z1,'black_metal',lm='P')
             if f0<=a+.01: s0=f1
             else: s1=f0
-        box(s0,yf+.06,.0,s1,yf+.07,.1,'black_metal'); box(s0,yf+.022,.1,s1,yb,.86,front,0)
+        box(s0,yf+.06,.0,s1,yf+.07,.1,'black_metal'); box(s0,yf+.022,.1,s1,yb,.86,lf,0)
         cuts=[]; 
         n=max(1,round((s1-s0)/.6)); k=(s1-s0)/n
         for i in range(n):
             x0=s0+i*k; xm=x0+k/2; 
-            if oven and hob is not None and x0<=hob<x0+k: box(x0+.004,yf-.002,.27,x0+k-.004,yf+.022,.845,'black_glass',.004); tube([(x0+.07,yf-.03,.76),(x0+k-.07,yf-.03,.76)],.007,'steel'); box(x0+.002,yf,.105,x0+k-.002,yf+.022,.265,front,.002); continue
+            if oven and hob is not None and x0<=hob<x0+k: box(x0+.004,yf-.002,.27,x0+k-.004,yf+.022,.845,'black_glass',.004); tube([(x0+.07,yf-.03,.725),(x0+k-.07,yf-.03,.725)],.007,'steel'); [tube([(q,yf,.725),(q,yf-.03,.725)],.006,'steel') for q in(x0+.09,x0+k-.09)]; box(x0+.004,yf-.004,.765,x0+k-.004,yf,.845,'steel',.002,lm='P',name='g'); box(xm-.055,yf-.005,.785,xm+.055,yf-.003,.825,'black_glass',lm='P',name='g'); [box(q-.017,yf-.020,.788,q+.017,yf-.003,.822,'steel',.006,lm='P',name='g') for q in(x0+.075,x0+.13,x0+k-.075,x0+k-.13)]; box(x0+.002,yf,.105,x0+k-.002,yf+.022,.265,lf,.002); hnd(xm,.235); continue
             if wm is not None and x0<=wm<x0+k:
                 box(x0+.004,yf-.004,.03,x0+k-.004,yf+.022,.845,'plastic_white',.004); q=lathe([(.0,.004),(.13,.012),(.145,.018),(.175,.02),(.19,.012),(.192,0)],0,0,0,'steel',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); q=lathe([(.0,.0225),(.13,.021),(.135,.018)],0,0,0,'black_glass',32); q.data.transform(Matrix.Translation((xm,yf-.003,.42))@Matrix.Rotation(pi/2,4,'X')); box(x0+.03,yf-.007,.74,x0+k-.03,yf-.003,.82,'black_glass',lm='P'); continue
             if i%2==1: 
-                for z0,z1 in((.105,.35),(.354,.60),(.604,.845)): box(x0+.002,yf,z0,x0+k-.002,yf+.022,z1,front,.002)
-            else: box(x0+.002,yf,.105,x0+k-.002,yf+.022,.845,front,.002)
+                for z0,z1 in((.105,.35),(.354,.60),(.604,.845)): (box(x0+.002,yf,z0,x0+k-.002,yf+.022,z1,lf,.002),hnd(xm,z1-.035))
+            else: box(x0+.002,yf,.105,x0+k-.002,yf+.022,.845,lf,.002); hnd(xm,.81)
         # dəzgah üstü (lavabo üçün kəsik)
         zt=.90
         if sink is not None:
@@ -143,7 +151,7 @@ def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=
             for q in((sx0-.002,sy0,sx0,sy1),(sx1,sy0,sx1+.002,sy1),(sx0,sy0-.002,sx1,sy0),(sx0,sy1,sx1,sy1+.002)): box(q[0],q[1],.72,q[2],q[3],zt-.002,'steel')
             cyl(sink,(sy0+sy1)/2,.724,.727,.045,'chrome'); fy=sy1+.055; cyl(sink,fy,zt,zt+.012,.028,'chrome'); tube([(sink,fy,zt),(sink,fy,zt+.27),(sink,fy-.01,zt+.33),(sink,fy-.08,zt+.355),(sink,fy-.17,zt+.33),(sink,fy-.185,zt+.27)],.011,'chrome',12,bez=True); tube([(sink+.012,fy,zt+.06),(sink+.07,fy,zt+.075)],.007,'chrome')
         else: box(s0,yf-.015,.862,s1,yb,zt,top,.002)
-        box(s0,yb-.014,zt,s1,yb-.002,zt+.55,top,0)
+        box(s0,yb-.014,zt,s1,yb-.002,zt+.55,bs or top,0)
         if hob is not None:
             box(hob-.29,yf+.05,zt,hob+.29,yb-.06,zt+.006,'black_glass',.002)
             for hx,hy,r in((-.15,-.1,.085),(.15,-.1,.07),(-.15,.13,.07),(.15,.13,.085)): lathe([(r,.0068),(r-.004,.0072),(r-.008,.0068)],hob+hx,hy,zt,'steel',28)
@@ -153,11 +161,6 @@ def kitchen(w,d=.6,uppers=True,top='quartz',sink=None,hob=None,fridge=None,oven=
                 x0=u0+i*k; box(x0+.002,yb-.352,zu-.01,x0+k-.002,yb-.332,2.298,front,.002)
             box(u0+.02,yb-.06,zu-.012,u1-.02,yb-.045,zu-.004,'led',lm='N'); lamp('AREA',(u0+u1)/2,yb-.06,zu-.02,5*(u1-u0),size=u1-u0-.04,size2=.02); g.lamps=[LAMPS[-1]]
             if hob is not None: box(hob-.28,yb-.4,zu-.03,hob+.28,yb-.05,zu-.012,'steel',.003)
-        # xırda əşyalar
-        r=random.Random(int(w*100)); 
-        for q in(hob+.42 if hob is not None else 0,):
-            if s0+.1<q<s1-.12: lathe([(0,0),(.05,0),(.055,.01),(.055,.15),(.05,.16),(.0,.162)],q,yb-.13,zt,'ceramic'); lathe([(0,0),(.035,0),(.037,.12),(.03,.13),(0,.132)],q+.1,yb-.12,zt,'oak')
-        box(-.02+(s0+s1)/2,yb-.05,zt+.01,.24+(s0+s1)/2,yb-.03,zt+.36,'oak',.004,lm='P')
     return g
 def toilet():
     with grp() as g:
