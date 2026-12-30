@@ -5,6 +5,7 @@ az:{addr:'Bakı, Yasamal',note:'Rəsmi sayt deyil',sample:'Nümunə',h1:'Binanı
  living:'Qonaq otağı',kitchen:'Mətbəx',studio:'Studiya',hall:'Dəhliz',wc:'Sanitar qovşağı',bed:'Yataq otağı',balcony:'Eyvan',corr:'Mərtəbə dəhlizi',lobby:'Lift holu',lift:'Lift',foyer:'Foye',yard:'Həyət',
  callLift:'Lifti çağır',openD:'Qapını aç',lift_h:'Mərtəbəni seçin',lift_n:n=>`Hazırda: ${n}`,w1:'WASD ilə gəzin, siçanla baxın. Esc siçanı buraxır.',w2:'Sol dairə ilə gəzin, ekranı sürüşdürərək baxın',
  night:'Gecə',morn:'Səhər',day:'Gündüz',eve:'Axşam',set_h:'Ayarlar',lang:'Dil',snd:'Səs',on:'Açıq',off:'Bağlı',ql:'Keyfiyyət',hi:'Yüksək',lo:'Yüngül',
+ carc:'Avtomobil modelləri (Sketchfab):', carn:'Rəng, nişan və nömrələr dəyişdirilib. Changan UNI-Z Tucson, BYD Song Plus isə e-tron gövdəsi üzərində yenidən işlənib, zavod modeli deyil. Nömrələr uydurmadır.',
  about:'Blokların konturu, mərtəbə sayı və ətraf binalar real xəritədən, üç mənzilin planı layihədəndir. Foye, həyət detalları, mebel və 30 m²-lik mənzil müəllif təsəvvürüdür. Qiymət və satış məlumatı göstərilmir.',
  src:'Planlar:',maps:'Xəritə:',ast:'Modellər və teksturalar:',msg:(c,f,a)=>`Salam! Melissa Park, F blok, ${f} mərtəbə, ${c} mənzili${a} ilə maraqlanıram.`},
 ru:{addr:'Баку, Ясамал',note:'Не официальный сайт',sample:'Образец',h1:'Выберите дом и пройдитесь по квартире',lead:'В блоке F открыто всё: от фойе и лифта до коридора и комнат.',s_blk:'блоков',s_fl:'этажей',s_plan:'реальных плана',busy:'Загрузка…',credit:'Эту симуляцию подготовил <b>Qədir Vahidov</b>',
@@ -13,6 +14,7 @@ ru:{addr:'Баку, Ясамал',note:'Не официальный сайт',sa
  living:'Гостиная',kitchen:'Кухня',studio:'Студия',hall:'Прихожая',wc:'Санузел',bed:'Спальня',balcony:'Балкон',corr:'Коридор этажа',lobby:'Лифтовой холл',lift:'Лифт',foyer:'Фойе',yard:'Двор',
  callLift:'Вызвать лифт',openD:'Открыть дверь',lift_h:'Выберите этаж',lift_n:n=>`Сейчас: ${n}`,w1:'Ходите клавишами WASD, смотрите мышью. Esc отпускает мышь.',w2:'Левый круг для ходьбы, проведите по экрану, чтобы осмотреться',
  night:'Ночь',morn:'Утро',day:'День',eve:'Вечер',set_h:'Настройки',lang:'Язык',snd:'Звук',on:'Вкл',off:'Выкл',ql:'Качество',hi:'Высокое',lo:'Лёгкое',
+ carc:'Модели автомобилей (Sketchfab):', carn:'Цвет, эмблемы и номера изменены. Changan UNI-Z сделан на основе Tucson, BYD Song Plus на основе e-tron, это не заводские модели. Номера вымышлены.',
  about:'Контуры блоков, этажность и соседние здания взяты с реальной карты, планы трёх квартир из проекта. Фойе, детали двора, мебель и квартира 30 м² придуманы автором. Цены и статусы продаж не показаны.',
  src:'Планы:',maps:'Карта:',ast:'Модели и текстуры:',msg:(c,f,a)=>`Здравствуйте! Интересует Melissa Park, блок F, ${f}, квартира ${c}${a}.`},
 en:{addr:'Yasamal, Baku',note:'Not an official site',sample:'Sample',h1:'Pick a building, walk through the flat',lead:'In block F everything is open, from the lobby and lift to the corridor and rooms.',s_blk:'blocks',s_fl:'floors',s_plan:'real plans',busy:'Loading…',credit:'This simulation was made by <b>Qədir Vahidov</b>',
@@ -21,5 +23,6 @@ en:{addr:'Yasamal, Baku',note:'Not an official site',sample:'Sample',h1:'Pick a 
  living:'Living room',kitchen:'Kitchen',studio:'Studio',hall:'Hall',wc:'Bathroom',bed:'Bedroom',balcony:'Balcony',corr:'Floor corridor',lobby:'Lift lobby',lift:'Lift',foyer:'Lobby',yard:'Courtyard',
  callLift:'Call the lift',openD:'Open the door',lift_h:'Pick a floor',lift_n:n=>`Now: ${n}`,w1:'Walk with WASD, look with the mouse. Esc frees the mouse.',w2:'Walk with the left circle, drag the screen to look',
  night:'Night',morn:'Morning',day:'Day',eve:'Evening',set_h:'Settings',lang:'Language',snd:'Sound',on:'On',off:'Off',ql:'Quality',hi:'High',lo:'Light',
+ carc:'Car models (Sketchfab):', carn:'Colours, badges and plates were changed. Changan UNI-Z is reworked from the Tucson body and BYD Song Plus from the e-tron body; they are not factory models. Plates are invented.',
  about:'Block outlines, floor counts and nearby buildings come from real maps, and three flat plans from the project. The lobby, courtyard details, furniture and the 30 m² flat are the author’s own design. No prices or sale statuses are shown.',
  src:'Plans:',maps:'Map:',ast:'Models and textures:',msg:(c,f,a)=>`Hello! I am interested in Melissa Park, block F, ${f}, flat ${c}${a}.`}};
