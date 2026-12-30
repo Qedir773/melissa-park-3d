@@ -21,6 +21,8 @@ Bu simulyasiya Qədir Vahidov tərəfindən hazırlanıb. Rəsmi sayt deyil.
 - Mənzil planları və otaq sahələri: korter.az, ipoteka.az.
 - Ətraf xəritə: © OpenStreetMap iştirakçıları, Overture Maps.
 - Mebel, ağac, gül modelləri və teksturalar: Poly Haven (CC0). Ağac skeleti: ez-tree (MIT).
+- Torpaq və çöl otu teksturaları: Poly Haven (CC0), `blender/make_ground.py`.
+- İnsan fiqurları və animasiyalar: Microsoft Rocketbox (MIT), `blender/people.py` və `web/people.mjs`. Lisenziya mətni: `web/public/licenses.txt`.
 - Avtomobil gövdələri: Sketchfab, CC BY 4.0. Rəng, nişan və nömrələr dəyişdirilib, poliqonlar azaldılıb.
   - BMW X5 M 2020: David_Holiday (sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753)
   - BMW M8 2018: SergioRafaelH (e59dfecc00b349a0a4c55f448fc1164c)

@@ -15,7 +15,7 @@ for mt_ in bpy.data.materials:
 def upright(o):
     """içi çölə çevrilmiş bağlı cismi düzəlt (işarəli həcm mənfidirsə üzləri çevir)"""
     me=o.data
-    if o.get('ph') or o.get('ctx') or o.get('base') or o.get('plan') or len(me.polygons)<8: return 0
+    if o.get('ph') or o.get('ctx') or o.get('base') or o.get('plan') or o.get('nf') or len(me.polygons)<8: return 0   # nf: açıq qab, istiqaməti əllə verilib
     if me.materials and me.materials[0].name.split('.')[0]=='trim': return 0   # plintus/karniz açıq profildir, istiqaməti onsuz da düzdür
     me.calc_loop_triangles(); v=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); t=np.empty(len(me.loop_triangles)*3,np.int32); me.loop_triangles.foreach_get('vertices',t); T=v[t.reshape(-1,3)].astype(float); T-=T.mean((0,1)); c=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); A=np.linalg.norm(c,axis=1).sum()/2; V=np.einsum('ij,ij->i',T[:,0],np.cross(T[:,1],T[:,2])).sum()/6
     if V>-.003*A**1.5: return 0

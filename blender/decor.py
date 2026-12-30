@@ -47,10 +47,10 @@ def sink_(cx,cy,W,D,zt):
     """paslanmayan polad rakovina: yumru künclər, kənar flanş, daşma dəliyi, süzgəc, qövs kran"""
     P=[(1.064,.0),(1.066,.0022),(1.050,.0032),(1.008,.0024),(.985,-.002),(.970,-.012),(.955,-.10),(.940,-.150),(.900,-.176),(.80,-.186),(.45,-.189),(.16,-.192),(.125,-.194)]
     def f(u,v):
-        k=round(v*(len(P)-1)); r,h=P[k]; a=-u*2*pi; e=.16 if r>.5 else .16+.84*(.5-r)/.5; q=lambda t:oval(t,e if e<1 else 1); c,s=math.cos(a),math.sin(a); m=max(abs(q(c)),abs(q(s)),1e-6)
+        k=round(v*(len(P)-1)); r,h=P[k]; a=u*2*pi; e=.16 if r>.5 else .16+.84*(.5-r)/.5; q=lambda t:oval(t,e if e<1 else 1); c,s=math.cos(a),math.sin(a); m=max(abs(q(c)),abs(q(s)),1e-6)
         x,y=q(c),q(s); pw=30 if r>1 else 12 if r>.98 else 7; L=(abs(x)**pw+abs(y)**pw)**(1/pw) if r>.5 else 1.; x,y=(x/L,y/L); x=max(-1,min(1,x)); y=max(-1,min(1,y))
         return (cx+x*(W/2-(1-r)*min(W,D)*.5),cy+y*(D/2-(1-r)*min(W,D)*.5),zt+h) if r>.5 else (cx+x*r*D*.62,cy+y*r*D*.62,zt+h)
-    grid(64,len(P),f,'steel',closed=True,sm=40,uvs=(1.2,.4))
+    grid(64,len(P),f,'steel',closed=True,sm=40,uvs=(1.2,.4))['nf']=1
     lathe([(.045,-.1925),(.045,-.1895),(.040,-.1875),(.034,-.1895),(.032,-.1925),(0,-.1935)],cx,cy,zt,'chrome',30)
     for i in range(6): a=i*pi/3; cyl(cx+.018*math.cos(a),cy+.018*math.sin(a),zt-.1935,zt-.1925,.0042,'plast_black',10)
     xl([(0,0),(.013,0),(.014,.002),(.009,.0035),(0,.001)],cx,cy+D/2-.020,zt-.045,'chrome',18)

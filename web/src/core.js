@@ -56,6 +56,8 @@ export const sunFar=new T.DirectionalLight(0xffffff,0); sunFar.castShadow=true; 
 export const base='./';
 // ---------- yükləmə
 let total=0,done=0; export const prog={cb:()=>{}}; const track=p=>{total++; return p.then(x=>{done++; prog.cb(done/total); return x},e=>{done++; prog.cb(done/total); throw e})};
+// yüklənən fayllar bitənə qədər (ən çoxu ms) gözlə: otaq teksturasız görünməsin
+export const settled=async ms=>{ const t=performance.now(); while(done<total&&performance.now()-t<ms) await new Promise(r=>setTimeout(r,60)) };
 export const getJSON=u=>track(fetch(base+u).then(r=>{if(!r.ok) throw Error(u+' '+r.status); return r.json()}));
 export const getBin=u=>track(fetch(base+u).then(r=>{if(!r.ok) throw Error(u+' '+r.status); return r.arrayBuffer()}));
 const aniso=Math.min(Q.low?4:12,R.capabilities.getMaxAnisotropy()); const tc=new Map();
