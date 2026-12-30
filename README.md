@@ -27,6 +27,7 @@ Brauzerdə `http://localhost:8080` açın. `npx serve` də olar.
 | Shift | – | sürətli getmək |
 | E və ya Enter | ekrandakı düymə | qapı, lift, kondisioner, televizor, işıq, kran, duş, çaydan, plitə, paltaryuyan |
 | T (gəzintidə) | saat düyməsi | günün saatını dəyişmək |
+| paneldəki ox | paneli aşağı/yuxarı sürüşdürmək | mənzil siyahısını yığmaq, açmaq |
 | Esc | geri düyməsi | siçanı buraxmaq, geri qayıtmaq |
 
 Ünvan sətrində işləyən parametrlər:
