@@ -12,7 +12,7 @@ R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1; R.shadowMap.enab
 export const scene=new T.Scene(), camera=new T.PerspectiveCamera(50,innerWidth/innerHeight,.12,14000);
 const V3=T.Vector3, C3=(r,g,b)=>new V3(r,g,b);
 // ümumi uniformlar
-export const U={fogC:{value:C3(.5,.6,.7)},fogS:{value:C3(0,0,0)},fogD:{value:.00022},sunD:{value:C3(0,1,0)},sunC:{value:C3(1,1,1)},gi:{value:1},ge:{value:1},sky:{value:C3(1,1,1)},lampI:{value:1},lampX:{value:0},night:{value:0},lit:{value:0},time:{value:0},emi:{value:1},emx:{value:0},
+export const U={fogC:{value:C3(.5,.6,.7)},fogS:{value:C3(0,0,0)},fogD:{value:.00022},sunD:{value:C3(0,1,0)},sunC:{value:C3(1,1,1)},gi:{value:1},ge:{value:1},sky:{value:C3(1,1,1)},lampI:{value:1},lampX:{value:0},night:{value:0},lit:{value:0},time:{value:0},emi:{value:1},emx:{value:0},sunK:{value:1},
   skA:{value:null},skB:{value:null},skP:{value:new T.Vector4()},skR:{value:new T.Vector2()}};
 export const ONE={value:1}; const WB0={value:C3(1,1,1)},WB1={value:C3(.93,1,1.17)};
 export const HAZE=`uniform vec3 uFogC,uFogS,uSunD; uniform float uFogD;
@@ -58,15 +58,18 @@ export const base='./';
 let total=0,done=0; export const prog={cb:()=>{}}; const track=p=>{total++; return p.then(x=>{done++; prog.cb(done/total); return x},e=>{done++; prog.cb(done/total); throw e})};
 // yüklənən fayllar bitənə qədər (ən çoxu ms) gözlə: otaq teksturasız görünməsin
 export const settled=async ms=>{ const t=performance.now(); while(done<total&&performance.now()-t<ms) await new Promise(r=>setTimeout(r,60)) };
-export const getJSON=u=>track(fetch(base+u).then(r=>{if(!r.ok) throw Error(u+' '+r.status); return r.json()}));
-export const getBin=u=>track(fetch(base+u).then(r=>{if(!r.ok) throw Error(u+' '+r.status); return r.arrayBuffer()}));
+// zəif internet: 3 cəhd (4xx cavabında təkrar yoxdur)
+async function get(u,f){ for(let i=1;;i++){ let st=0; try{ const r=await fetch(base+u); st=r.status; if(!r.ok) throw Error(u+' '+st); return await f(r) }catch(e){ if(i>2||st>=400&&st<500) throw e; await new Promise(r=>setTimeout(r,500*i*i)) } } }
+export const getJSON=u=>track(get(u,r=>r.json())), getBlob=u=>track(get(u,r=>r.blob()));
 const aniso=Math.min(Q.low?4:12,R.capabilities.getMaxAnisotropy()); const tc=new Map();
 export function tex(u,{srgb=true,rep=true,mip=true,max=0}={}){ const k=u+srgb+rep; if(tc.has(k)) return tc.get(k); const t=new T.Texture(); t.flipY=false; t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace; if(rep) t.wrapS=t.wrapT=T.RepeatWrapping; t.generateMipmaps=mip; t.minFilter=mip?T.LinearMipmapLinearFilter:T.LinearFilter; t.anisotropy=mip?aniso:1; tc.set(k,t); if(mip&&/^(tex|ph)\//.test(u)){ const c=/_n\.webp$|_nor_/.test(u)?[128,128,255]:srgb?[150,146,140]:[255,170,0]; t.image=new ImageData(new Uint8ClampedArray([...c,255]),1,1); t.needsUpdate=true }
-  t.ready=track(fetch(base+u).then(r=>{if(!r.ok) throw Error(u+' '+r.status); return r.blob()}).then(async b=>{ let im=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}); if(max&&im.width>max) im=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',resizeWidth:max,resizeHeight:Math.round(im.height*max/im.width),resizeQuality:'high'}); t.dispose(); t.image=im; t.needsUpdate=true; return t})).catch(e=>{console.warn('tekstura',u,e.message); return t}); return t }
+  const load=()=>get(u,r=>r.blob()).then(async b=>{ let im=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}); if(max&&im.width>max) im=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',resizeWidth:max,resizeHeight:Math.round(im.height*max/im.width),resizeQuality:'high'}); t.dispose(); t.image=im; t.needsUpdate=true; return t});
+  // alınmasa boş qalmasın: 8, 24, 72 saniyədən sonra və internet qayıdanda yenə yoxlanır
+  t.ready=track(load()).catch(e=>{ console.warn('tekstura',u,e.message); let n=0,ok=false; const again=()=>{ if(ok) return; load().then(()=>{ok=true}).catch(()=>{ if(++n<4) setTimeout(again,8000*3**(n-1)) }) }; setTimeout(again,8000); addEventListener('online',again,{once:true}); return t }); return t }
 export let M={}, PHM={};
 export async function loadTables(){ [M,PHM]=await Promise.all([getJSON('materials.json'),getJSON('ph.json')]) }
 const b64=t=>{ if(Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer; const q=atob(t),n=q.length,u=new Uint8Array(n); for(let i=0;i<n;i++) u[i]=q.charCodeAt(i); return u.buffer };
-export const getJ64=u=>track(fetch(base+u).then(async r=>{ if(!r.ok) throw Error(u+' '+r.status); const j=await r.json(); j.b=b64(j.b); return j }));
+export const getJ64=u=>track(get(u,async r=>{ const j=await r.json(); j.b=b64(j.b); return j }));
 // ---------- modellər (m/*.json: başlıq + base64 həndəsə)
 const ST=28;
 export function decodeGeo(h,e,buf,bo,lod=false){ const vb=new Uint8Array(e.nv*ST), ib=new Uint32Array(e.ni); MeshoptDecoder.decodeVertexBuffer(vb,e.nv,ST,new Uint8Array(buf,bo+e.vo,e.vl)); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(ib.buffer),e.ni,4,new Uint8Array(buf,bo+e.io,e.il));
@@ -76,17 +79,17 @@ export function decodeGeo(h,e,buf,bo,lod=false){ const vb=new Uint8Array(e.nv*ST
     L[i*2]=d.getUint16(o+16,true); L[i*2+1]=d.getUint16(o+18,true); for(let c=0;c<4;c++){S[i*4+c]=vb[o+20+c]; A[i*4+c]=vb[o+24+c]} }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,4,true)); if(UV) g.setAttribute('uv',new T.BufferAttribute(UV,2)); else g.setAttribute('aC',new T.BufferAttribute(C,4,true)); g.setAttribute('aL',new T.BufferAttribute(L,2,true)); g.setAttribute('aS',new T.BufferAttribute(S,4,true)); g.setAttribute('aM',new T.BufferAttribute(A,4,true)); g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(ib):ib,1)); return g }
 const pk=new Map();
-export function loadPack(k){ if(!pk.has(k)) pk.set(k,(async()=>{ await MeshoptDecoder.ready; const j=await getJ64(`m/${k}.json`); return {h:j.h,buf:j.b,bo:0} })()); return pk.get(k) }
+export function loadPack(k){ if(!pk.has(k)) pk.set(k,(async()=>{ await MeshoptDecoder.ready; const j=await getJ64(`m/${k}.json`); return {h:j.h,buf:j.b,bo:0} })().catch(e=>{ pk.delete(k); throw e })); return pk.get(k) }
 const lmc=new Map();
 export function lmSet(k,h){ if(lmc.has(k)) return lmc.get(k); const o={srgb:false,rep:false,mip:false,max:Q.low?1024:0}; const has=h.mx.sky!==undefined&&!['CAR'].includes(k); const t=n=>h.mx[n]===undefined||!has?WHITE:tex(`m/${k}_${n}.webp`,o);
   const s={uLS:{value:t('sky')},uLL:{value:t('lamp')},uLU:{value:h.mx.sun===undefined?BLACK:t('sun')},uMx:{value:C3(h.mx.sky||1,h.mx.lamp||0,h.mx.sun||0)},uSw:{value:C3(0,0,0)},uSe:{value:C3(0,0,0)},uLp:{value:1}}; s.ready=Promise.all([s.uLS,s.uLL,s.uLU].map(q=>q.value.ready)); lmc.set(k,s); return s }
 const px=v=>{const t=new T.DataTexture(new Uint8Array([v,v,v,255]),1,1); t.needsUpdate=true; return t}; export const WHITE=px(255), BLACK=px(0);
 // ---------- material: işıq xəritəsi + otaq zondu
 const PV=`attribute vec2 aL; attribute vec4 aS,aM; centroid varying vec2 vL; centroid varying vec4 vS0,vM0; varying vec3 vWP;\n`;
-const PF=`centroid varying vec2 vL; centroid varying vec4 vS0,vM0; varying vec3 vWP; uniform sampler2D uLS,uLL,uLU; uniform vec3 uMx,uSky,uSw,uSe; uniform float uLampI,uGain,uEmi,uLp; uniform vec3 uWB;
+const PF=`centroid varying vec2 vL; centroid varying vec4 vS0,vM0; varying vec3 vWP; uniform sampler2D uLS,uLL,uLU; uniform vec3 uMx,uSky,uSw,uSe; uniform float uLampI,uGain,uEmi,uLp; uniform vec3 uWB; uniform float uSunK;
 vec3 lmE(){vec3 s=texture2D(uLS,vL).rgb*vS0.rgb; vec3 l=texture2D(uLL,vL).rgb*vM0.rgb; vec2 b=texture2D(uLU,vL).rg*vec2(vS0.a,vM0.a); s*=s;l=pow(l,vec3(1.78))*uWB;b*=b; return s*uMx.x*uSky*SKT+l*uMx.y*uLampI*uLp LAMPK+(b.x*uSw+b.y*uSe)*uMx.z;}\n`;
 export function patch(m,k,lm,{ext=false,vpre='',vpost='',vmov='',fpre='',fcol='',fnor='',fout='',lampk='',unis={},box=null,noenv=false}={}){
-  m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{uLS:lm.uLS,uLL:lm.uLL,uLU:lm.uLU,uMx:lm.uMx,uSw:lm.uSw,uSe:lm.uSe,uSky:U.sky,uLampI:ext?U.lampX:U.lampI,uLp:lm.uLp||ONE,uWB:ext?WB0:WB1,uGain:ext?U.ge:U.gi,uEmi:ext?U.emx:U.emi,...hazeU,...unis});
+  m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{uLS:lm.uLS,uLL:lm.uLL,uLU:lm.uLU,uMx:lm.uMx,uSw:lm.uSw,uSe:lm.uSe,uSky:U.sky,uLampI:ext?U.lampX:U.lampI,uLp:lm.uLp||ONE,uWB:ext?WB0:WB1,uGain:ext?U.ge:U.gi,uEmi:ext?U.emx:U.emi,uSunK:ext?ONE:U.sunK,...hazeU,...unis});
     s.vertexShader=PV+vpre+'\n'+s.vertexShader.replace('#include <project_vertex>',`${vmov}\n#include <project_vertex>\n vL=aL;vS0=aS;vM0=aM;\n#ifdef USE_INSTANCING\n vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vWP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n${vpost}`);
     let f=s.fragmentShader; if(box){ Object.assign(s.uniforms,box); f=f.replace('#include <envmap_physical_pars_fragment>',T.ShaderChunk.envmap_physical_pars_fragment.replace('vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );',`vec3 lp=(uBxI*vec4(vWP,1.)).xyz, ld=mat3(uBxI)*reflectVec; bool ia=all(lessThan(lp,uBx1+.06))&&all(greaterThan(lp,uBx0-.06)); vec3 A0=ia?uBx0:uBy0,A1=ia?uBx1:uBy1,B0=ia?uBy0:uBx0,B1=ia?uBy1:uBx1;
  vec3 mm=max((A1-lp)/ld,(A0-lp)/ld); float di=max(min(min(mm.x,mm.y),mm.z),0.); vec3 qb=lp+ld*di; if(all(lessThan(qb,B1+.12))&&all(greaterThan(qb,B0-.12))){ mm=max((B1-lp)/ld,(B0-lp)/ld); di=max(di,min(min(mm.x,mm.y),mm.z)); } vec3 hv=mat3(uBxM)*(lp+ld*di-uBxP); reflectVec=mix(normalize(hv),reflectVec,smoothstep(.45,.9,roughness)*.5);
@@ -94,7 +97,7 @@ export function patch(m,k,lm,{ext=false,vpre='',vpost='',vmov='',fpre='',fcol=''
     f=f.replace('#include <lights_fragment_maps>',()=>'vec3 lmI=lmE(); irradiance+=lmI;\n'+T.ShaderChunk.lights_fragment_maps.replace('irradiance += getIBLIrradiance( geometryNormal );',''));
     // tam yandan görünən gizli üz (qutu birləşməsi) MSAA kənarında göyü əks etdirib ağ nöqtə verirdi
     // günəş səthə demək olar paralel düşəndə qabarıqlıq xəritəsi ağ ləkələr yaradırdı: həndəsi bucaqla yumşaldılır
-    f=f.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=smoothstep(.0,.14,dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),directLight.direction));'));
+    f=f.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=uSunK*smoothstep(.0,.14,dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),directLight.direction));').replace(ext?'~':'max( sV, smoothstep( .94, .66, fs ) )','sV')); // otaqda yarımkölgə divar arxasından işıq sızdırmasın
     f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\n {float gz=smoothstep(${ext?'0.,.015':'.01,.05'},abs(dot(normalize(vNormal),normalize(vViewPosition)))); reflectedLight.indirectSpecular*=gz; reflectedLight.directSpecular*=gz;}`);
     if(fcol) f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+fcol); if(fnor) f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+fnor);
     f=f.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive*uEmi*uLp;').replace('#include <opaque_fragment>',`${fout}\n outgoingLight=haze(outgoingLight*uGain,vWP);\n#include <opaque_fragment>`);
@@ -109,12 +112,12 @@ const D2=Math.PI/180, lerp=(a,b,k)=>a+(b-a)*k, sm=(a,b,x)=>{x=Math.min(1,Math.ma
 const tab=(T_,x)=>{ if(x<=T_[0][0]) return T_[0][1]; for(let i=1;i<T_.length;i++) if(x<=T_[i][0]){const [a,va]=T_[i-1],[b,vb]=T_[i],k=(x-a)/(b-a); return Array.isArray(va)?va.map((v,j)=>lerp(v,vb[j],k)):lerp(va,vb,k)} return T_[T_.length-1][1] };
 export let SKY=null; export const S={t:21.5,el:0,ext:1}; const skT={};
 export async function loadSky(){ SKY=await getJSON('sky/sky.json'); await Promise.all(Object.keys(SKY).map(n=>{const t=skT[n]=tex(`sky/${n}.webp`,{srgb:false,mip:false}); t.wrapT=T.ClampToEdgeWrapping; return t.ready})) }
-export function setTime(t){ S.t=t=((t%24)+24)%24; const lat=40.4*D2,dc=14*D2,H=(t-12.68)*15*D2; const u=Math.sin(lat)*Math.sin(dc)+Math.cos(lat)*Math.cos(dc)*Math.cos(H),e=-Math.cos(dc)*Math.sin(H),n=Math.cos(lat)*Math.sin(dc)-Math.sin(lat)*Math.cos(dc)*Math.cos(H); const el=S.el=Math.asin(u)/D2; S.dir=new V3(e,u,-n); const pm=t>12.68;
+export function setTime(t){ if(!isFinite(t)) t=21.5; S.t=t=((t%24)+24)%24; const lat=40.4*D2,dc=14*D2,H=(t-12.68)*15*D2; const u=Math.sin(lat)*Math.sin(dc)+Math.cos(lat)*Math.cos(dc)*Math.cos(H),e=-Math.cos(dc)*Math.sin(H),n=Math.cos(lat)*Math.sin(dc)-Math.sin(lat)*Math.cos(dc)*Math.cos(H); const el=S.el=Math.asin(u)/D2; S.dir=new V3(e,u,-n); const pm=t>12.68;
   const day=pm?'late':'morning'; let A,B,k; if(el>38){A=B='noon';k=0} else if(el>18){A=day;B='noon';k=sm(18,38,el)} else if(el>4){A='sunset';B=day;k=sm(4,18,el)} else if(el>-6){A='dusk';B='sunset';k=sm(-6,4,el)} else {A='night';B='dusk';k=sm(-15,-6,el)}
   const lum=c=>c[0]*.2126+c[1]*.7152+c[2]*.0722, a=SKY[A],b=SKY[B], skyE=Math.exp(tab([[-18,-3.9],[-12,-3.4],[-8,-2.4],[-4,-1.35],[0,-.45],[4,.25],[10,.92],[20,1.34],[38,1.5]],el)); const na=1/lum(a.E),nb=1/lum(b.E);
   U.skA.value=skT[A]; U.skB.value=skT[B]; U.skP.value.set(a.mx*na*skyE,b.mx*nb*skyE,k,0); const azS=Math.atan2(S.dir.z,S.dir.x)/6.2831853+.5; U.skR.value.set(a.sun[0]-azS,b.sun[0]-azS);
   const mix=(p,q)=>[0,1,2].map(i=>lerp(p[i]*na,q[i]*nb,k)*skyE), E=mix(a.E,b.E), g=lum(E); U.sky.value.set(...E.map(c=>lerp(g,c,.13)/3.0)); const hz=mix(a.hor,b.hor); 
   const sE=tab([[-1,0],[0,.12],[2,.86],[6,2.35],[12,3.75],[25,5.05],[45,5.9]],el), sc=tab([[0,[1,.42,.16]],[4,[1,.56,.27]],[10,[1,.72,.46]],[22,[1,.87,.71]],[45,[1,.94,.86]]],el); S.sunE=sE; U.sunC.value.set(...sc).multiplyScalar(sE); sun.color.setRGB(...sc); sun.intensity=sE; sun.visible=sE>0; U.sunD.value.copy(S.dir).normalize();
-  S.night=1-sm(-7,1.5,el); U.night.value=S.night; const late=t<5.5?1-sm(1,4.5,24+t-24+0)*.0:0; const hr=t>12?t:t+24; U.lit.value=S.night*(hr<18?0:lerp(.62,.08,sm(22.5,27.5,hr))+.02*(hr>28.5?sm(28.5,30.5,hr)*10:0)); U.lampX.value=S.night; U.emx.value=S.night*1.0;
+  S.night=1-sm(-7,1.5,el); U.night.value=S.night; const hr=t>12?t:t+24; U.lit.value=S.night*(hr<18?0:lerp(.62,.08,sm(22.5,27.5,hr))+.02*(hr>28.5?sm(28.5,30.5,hr)*10:0)); U.lampX.value=S.night; U.emx.value=S.night*1.0;
   S.ext=Math.exp(tab([[-18,1.42],[-12,1.38],[-8,1.12],[-4,.62],[0,.12],[4,-.12],[10,-.38],[20,-.57],[45,-.67]],el)); const hv=new V3(...hz).multiplyScalar(S.ext*.92); S.hz=hz; U.fogC.value.copy(hv); U.fogS.value.set(...sc).multiplyScalar(sE*.10*S.ext*sm(30,2,el)); return S }
 export {T,V3,lerp,sm,tab,D2};

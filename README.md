@@ -19,6 +19,17 @@ Brauzerdə `http://localhost:8080` açın. `npx serve` də olar.
 
 `index.html` faylına iki klik etmək işləmir: brauzer 3D faylları yalnız serverdən yükləyir.
 
+## Avtomatik tur
+Baş ekrandakı və ya mənzil panelindəki "Avtomatik tur" düyməsi ilə başlayır. Kamera özü gedir: həyət → foye → lift → dəhliz → mənzilin otaqları → eyvan. 1,5–3 dəqiqə çəkir. Mənzil seçilməyibsə, 3A-F1, 9-cu mərtəbə göstərilir.
+
+| Düymə | Nə edir |
+|---|---|
+| Dayandır / Davam et (`Space`) | turu saxlayır, eyni yerdən davam etdirir |
+| Növbəti | cari mərhələni keçir |
+| Turu bitir (`Esc`) | turu bağlayır, olduğunuz yerdən özünüz gəzirsiniz |
+
+Tur zamanı gəzməyə başlasanız və ya ekrana toxunsanız, tur dayanır.
+
 ## Necə gəzmək
 | Kompüter | Telefon | Nə edir |
 |---|---|---|
@@ -34,6 +45,9 @@ Brauzerdə `http://localhost:8080` açın. `npx serve` də olar.
 
 | Parametr | Nümunə | Nə edir |
 |---|---|---|
+| `u` | `?u=3A-F2` | mənzili birbaşa açır: tip və giriş (`F1`, `F2`, `F3`) |
+| `n` | `?u=3A-F2&n=12` | mərtəbə, 2–20 |
+| `tur` | `?u=3A-F2&n=12&tur=1` | avtomatik turu dərhal başladır |
 | `lang` | `?lang=ru` | dil: `az`, `ru`, `en` |
 | `t` | `?t=14.5` | başlanğıc saatı (14:30), verilməsə 21:30 |
 | `q` | `?q=low` | keyfiyyət: `low` və ya `high`, verilməsə cihaza görə seçilir |
@@ -47,7 +61,10 @@ Birlikdə: `?lang=en&t=10&q=high`.
 
 | Nə | Harada | Yığmaq |
 |---|---|---|
-| WhatsApp nömrəsi | `web/public/index.html`, `window.MP={phone:""}`. Məs. `"994501234567"` | yox |
+| WhatsApp nömrəsi | `web/public/index.html`, `window.MP`, `phone`. Məs. `"994501234567"` | yox |
+| "Paylaş" düyməsinin göndərdiyi ünvan | `web/public/index.html`, `window.MP`, `url` | yox |
+| Link göndəriləndə görünən şəkil və mətn | `web/public/img/link.jpg` (1200×630); `web/public/index.html`, `og:` sətirləri | yox |
+| Turun yolu, baxış müddətləri | `web/src/tour.js` | bəli |
 | Bütün yazılar, 3 dildə | `web/src/i18n.js` | bəli |
 | Qiymət yazısı ("Sorğu ilə") | `web/src/i18n.js`, `ask` | bəli |
 | Müəllif adı | `web/src/i18n.js`, `credit` (3 dildə); televizorda `web/src/alive.js`, `tvDraw`; yükləmə ekranında `web/public/index.html` | bəli |
@@ -76,13 +93,14 @@ Lazımdır: Node.js (22 ilə yoxlanıb).
 ```bash
 cd web
 npm ci            # yalnız ilk dəfə
-bash build.sh     # src -> public/app.js
+bash build.sh     # src -> public/app.js, data -> public/m, toqquşma xəritəsi
 ```
 
 Bu faylları əllə dəyişməyin, yığma zamanı üstündən yazılır:
 - `web/public/app.js` – `web/src`-dən yığılır.
 - `web/public/city.json` və `web/public/m/` içində A, B, C, S, E, F, X, SEC, END, GND, GEND, ROOF, SITE `.json` – `web/data`-dan yaranır.
 - `web/public/world.json` – `blender/world.py` yazır.
+- `web/public/tex/solid_mask.png` – `web/solid.mjs` yaradır: həyətdə ağac, skamya, köşk, hasar və dayanan maşınların içindən keçməmək üçün xəritə.
 
 `m/CARS.json` və `m/PEOPLE.json` istisnadır: onları `web/cars.mjs` və `web/people.mjs` birbaşa yazır.
 
@@ -93,6 +111,8 @@ git add -A && git commit -m "Nə dəyişdi" && git push
 Parol, API açarı və şəxsi məlumatı repoya yazmayın.
 
 ## Hostinqə yükləmək
+Saytın ünvanı dəyişsə, `web/public/index.html` içində `window.MP` `url`-ini, `canonical` və `og:` sətirlərini də dəyişin.
+
 Canlı sayt GitHub Pages-dədir və `gh-pages` budağından verilir. `main`-ə göndərmək saytı özü yeniləmir. Dəyişikliyi commit edəndən sonra layihənin əsas qovluğunda bu əmri işlədin:
 ```bash
 git push origin $(git subtree split -q --prefix web/public):refs/heads/gh-pages
@@ -117,6 +137,7 @@ web/src        proqram kodu (Three.js)
   interior.js    mənzillərin yüklənməsi, güzgü, əks olunmalar
   alive.js       işləyən əşyalar
   nav.js         gəzinti, toqquşma, qapı, lift
+  tour.js        avtomatik tur
   audio.js       səslər (kodla yaranır, səs faylı yoxdur)
   i18n.js        yazılar: AZ, RU, EN
 web/data       sıxılmış 3D paketlər (.mpk), build.sh onları public/m-ə çevirir

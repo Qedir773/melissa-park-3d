@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <title>Melissa Park 3D gəzinti</title>
 <meta name="claude:search" content="Melissa Park yaşayış kompleksinin interaktiv 3D nümunəsi: 8 blok, həyət, foye, lift, dəhliz və içində gəzilən mənzillər. İstifadəçi binanı, mərtəbəni və mənzili seçir, içəri girib birinci şəxslə gəzir, günün saatını dəyişir. Tünd gecə mənzərəli daşınmaz əmlak simulyasiyası, virtual tur, 3D showroom, real estate walkthrough.">
+<meta name="description" content="Bakı, Yasamal. Binanı, mərtəbəni və mənzili seçin, foyedən otaqlara qədər özünüz gəzin və ya avtomatik tura baxın. Bu simulyasiya Qədir Vahidov tərəfindən hazırlanıb. Rəsmi sayt deyil.">
+<link rel="canonical" href="https://qedir773.github.io/melissa-park-3d/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Melissa Park 3D"><meta property="og:locale" content="az_AZ">
+<meta property="og:title" content="Melissa Park: 3D mənzil gəzintisi"><meta property="og:description" content="Binanı seçin, mənzilin içində gəzin. Qədir Vahidov tərəfindən hazırlanmış nümunə, rəsmi sayt deyil.">
+<meta property="og:url" content="https://qedir773.github.io/melissa-park-3d/"><meta property="og:image" content="https://qedir773.github.io/melissa-park-3d/img/link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Melissa Park yaşayış kompleksinin axşam 3D görünüşü">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e1211">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121614'/%3E%3Cpath d='M7 25V9l9 9 9-9v16' fill='none' stroke='%23c4e07a' stroke-width='3.4'/%3E%3C/svg%3E">
 <style>
@@ -61,6 +67,11 @@ button,a,input{font:inherit;color:inherit}button{border:0;background:none;cursor
 .mk.d{pointer-events:auto}.mk.d i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.24),0 2px 12px rgba(0,0,0,.5);transition:transform .2s;margin:15px}.mk.d:hover i{transform:scale(1.35)}.mk.d span{position:absolute;bottom:100%;margin-bottom:-6px;font-size:14px;font-weight:600;background:rgba(17,21,20,.72);padding:4px 11px;border-radius:99px;text-shadow:none}.mk.d.act i{background:var(--ac);box-shadow:0 0 0 6px rgba(196,224,122,.32),0 2px 12px rgba(0,0,0,.5)}
 .mk.u{pointer-events:auto;background:rgba(17,21,20,.74);border-radius:10px;padding:5px 10px;font-size:13px;line-height:1.25;text-shadow:none;border:1px solid var(--ln)}.mk.u b{font-weight:650;font-size:14px}.mk.u.on,.mk.u:hover{background:#fff;color:#111}
 .mk.r{font-size:14px;font-weight:600;line-height:1.25;background:rgba(17,21,20,.58);border-radius:9px;padding:4px 9px;text-shadow:none}.mk.r span{font-weight:500;font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
+#hero .btn{width:auto;display:inline-flex;margin-top:20px;padding:0 22px 0 16px;text-shadow:none}
+#hint.msg{bottom:auto;top:calc(var(--t) + 100px);background:rgba(14,18,17,.82);padding:9px 16px;border-radius:14px;z-index:8;text-shadow:none}
+.tw2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#info .tw2 .btn{font-size:14px;min-height:46px;gap:7px;line-height:1.15}
+#tour{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 72px);width:min(390px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 44px 44px 44px;align-items:center;gap:2px;padding:7px 8px 10px 16px;overflow:hidden}#tour .tt b{display:block;font-size:15px;font-weight:620;line-height:1.2}#tour .tt span{font-size:13px;color:var(--dim)}#tour button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#tour button:hover{background:rgba(255,255,255,.14)}#tour svg{width:22px;height:22px}#t_p svg,#t_f svg{fill:currentColor}
+.tb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.14)}.tb i{display:block;height:100%;width:0;background:var(--ac);transition:width .5s}
 #tm{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 72px);width:min(430px,calc(100vw - 32px));padding:14px 18px 12px}
 #tm .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}#tm .h b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}#tm .h span{color:var(--dim);font-size:14px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;cursor:pointer;display:block}
@@ -87,7 +98,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
  #side,#info{touch-action:none}#list{touch-action:pan-y}#side .gr,#info .gr{left:0;right:0;top:0;width:auto;height:26px;border-radius:0;touch-action:none;cursor:grab}.gr:hover{background:none}.gr svg{display:none}.gr i{display:block;width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.42)}.gr:hover i,.drag .gr i{background:rgba(255,255,255,.75)}#ib .hd{padding-right:0}
  #info{width:auto;left:var(--l);top:auto;transform:none;bottom:calc(var(--b) + 84px);padding:22px 14px 14px}#info h2{font-size:20px}#info dl{margin:8px 0;padding:8px 0}#info dd{font-size:19px}#info .pr{margin-bottom:10px}#info .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#info .btn{margin:0;font-size:14px;min-height:46px}#info small{margin-top:8px;font-size:13px}#info .sub{margin:0}
  #fl{padding:4px}#fl button{width:44px;height:clamp(20px,2.9vh,30px)}
- #loc{top:calc(var(--t) + 48px)}#tm{bottom:calc(var(--b) + 84px)}#lift{width:226px;padding:14px}#lift button{width:42px;height:42px}body.walk #tm{left:auto;right:var(--r);transform:none;width:min(430px,calc(100vw - 172px))}
+ #tour{bottom:calc(var(--b) + 84px)}body.tour #joy{bottom:calc(var(--b) + 160px)}#info .tw2{margin-top:8px}#info .tw2 .btn{margin:0}#loc{top:calc(var(--t) + 48px)}#tm{bottom:calc(var(--b) + 84px)}#lift{width:226px;padding:14px}#lift button{width:42px;height:42px}body.walk #tm{left:auto;right:var(--r);transform:none;width:min(430px,calc(100vw - 172px))}
 }
 @media(max-width:820px) and (orientation:portrait){body.walk #tm{left:16px;right:16px;width:auto;bottom:calc(var(--b) + 84px)}body.walk.tm #joy{bottom:calc(var(--b) + 190px)}}
 @media(max-height:480px){#side .gr,#info .gr{left:auto;right:6px;top:6px;width:44px;height:44px;border-radius:50%}#info .gr{top:12px}.gr svg{display:block}.gr i{display:none}#ib .hd{padding-right:40px}#side{padding:12px 14px 8px}#hero{top:calc(var(--t) + 50px)}#hero h1{font-size:28px}.st{margin-top:8px}#cr{left:var(--l);right:auto;bottom:var(--b);white-space:normal;max-width:170px}#cr span{border-radius:12px;padding:5px 9px}#side{top:calc(var(--t) + 50px);bottom:auto;right:auto;width:270px;max-height:calc(100% - 130px)}#info{left:auto;width:290px;top:calc(var(--t) + 36px);bottom:auto;transform:none;max-height:calc(100% - var(--t) - 48px);overflow:auto;padding:12px 14px}#info h2{font-size:19px}#info dl{margin:6px 0;padding:6px 0}#info dd{font-size:18px}#info .pr{margin-bottom:8px}#info .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#info .btn{margin:0;font-size:14px;min-height:46px}#info small{display:none}#fl{flex-wrap:wrap;height:240px;flex-direction:column}#lift{width:260px;top:46%}#lift div{grid-template-columns:repeat(6,1fr);gap:4px}#lift button{width:36px;height:36px}}
@@ -100,7 +111,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
  <div id="lab"></div>
  <div id="top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V7l11 11L27 7v20" fill="none" stroke="#fff" stroke-width="3"/></svg><div><b>Melissa Park</b><span data-t="addr"></span></div></div>
  <div id="note"><em style="font-style:normal" data-t="note"></em><i data-t="sample"></i></div>
- <section id="hero"><h1 data-t="h1"></h1><p data-t="lead"></p><div class="st"><div><b>8</b><span data-t="s_blk"></span></div><div><b>16–20</b><span data-t="s_fl"></span></div><div><b>3</b><span data-t="s_plan"></span></div></div></section>
+ <section id="hero"><h1 data-t="h1"></h1><p data-t="lead"></p><div class="st"><div><b>8</b><span data-t="s_blk"></span></div><div><b>16–20</b><span data-t="s_fl"></span></div><div><b>3</b><span data-t="s_plan"></span></div></div><button class="btn" id="b_tour" type="button"></button></section>
  <div id="hint"></div>
  <section id="side" class="gl pan" hidden><button class="gr" type="button"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="sh"></h2><div class="sub" id="ss"></div><div class="tabs" id="ent"></div><div id="list"></div></section>
  <div id="fl" class="gl pan" hidden></div>
@@ -109,6 +120,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
  <div id="pr" hidden><button id="prb"></button></div>
  <section id="lift" class="gl pan" hidden><h2 data-t="lift_h"></h2><div id="lb"></div><p id="ln"></p></section>
  <div id="joy" hidden><i></i></div>
+ <section id="tour" class="gl" hidden><div class="tt"><b id="t_n"></b><span id="t_u"></span></div><button id="t_p" type="button"></button><button id="t_f" type="button"></button><button id="t_x" type="button"></button><div class="tb"><i id="t_b"></i></div></section>
  <section id="tm" class="gl pan" hidden><div class="h"><b id="tv"></b><span id="tn"></span></div><input id="tr" type="range" min="0" max="24" step="0.05" aria-label="Saat"></section>
  <section id="set" class="gl pan" hidden></section>
  <div id="busy" class="gl" hidden data-t="busy"></div>
@@ -118,8 +130,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <div id="cr"><span data-h="credit"></span></div>
 <div id="load"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V7l11 11L27 7v20" fill="none" stroke="#c4e07a" stroke-width="3"/></svg><h1>Melissa Park</h1><p id="lt">3D səhnə yüklənir</p><div class="pb"><i id="pb"></i></div><p style="font-size:14px">Bu simulyasiya Qədir Vahidov tərəfindən hazırlanıb<br>Nümunə, rəsmi sayt deyil</p></div>
 <script>
-// WhatsApp nömrəsi: ölkə kodu ilə, yalnız rəqəmlər (məs. 994501234567). Boş olsa, istifadəçi ünvanı özü seçir.
-window.MP={phone:""};
+// phone: WhatsApp nömrəsi, ölkə kodu ilə, yalnız rəqəmlər (məs. 994501234567). Boş olsa, istifadəçi ünvanı özü seçir.
+// url: "Paylaş" düyməsinin göndərdiyi saytın ünvanı.
+window.MP={phone:"",url:"https://qedir773.github.io/melissa-park-3d/"};
+</script>
+<script>
+// brauzer 3D-ni aça bilməsə, yükləmə ekranı ilişib qalmasın, səbəb yazılsın
+(function(){ var ok=true; try{ ok=!!document.createElement('canvas').getContext('webgl2') }catch(e){ ok=false }
+function f(){ var l=document.getElementById('load'),t=document.getElementById('lt'); if(!l||l.className.indexOf('off')>=0) return; t.textContent=ok?'Səhnə açılmadı. Səhifəni yeniləyin.':'Bu brauzer 3D görüntünü aça bilmir. Chrome, Safari və ya Edge brauzerinin yeni versiyası ilə açın.'; document.getElementById('pb').parentNode.style.display='none' }
+addEventListener('error',function(e){ if(!e.target||e.target===window||e.target.tagName==='SCRIPT') f() },true); if(!ok) f() })();
 </script>
 <script type="module" src="app.js"></script>
 </body>
